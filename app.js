@@ -1,12 +1,457 @@
 'use strict';
-/* বাইতো সময় হিসাব — Creator by Hafiz
-   Standalone PWA: all data lives in this device's localStorage. */
+/* বাইতো সময় হিসাব — Creator by Mohammad Hafiz
+   Standalone PWA: all data lives in this device's localStorage.
+   UI languages: Bengali (বাংলা), English, Japanese (日本語). */
 
 var STORAGE_KEY = 'baito-hisab-v1';
+var LANG_KEY = 'baito-lang-v1';
+var ZOOM_KEY = 'baito-zoom-v1';
+var ZOOM_MIN = 0.25;
+var ZOOM_MAX = 1.6;
 var JOB_COLORS = ['#0b7a5c', '#1f6feb', '#d97706', '#c0392b', '#7c3aed', '#db2777', '#0891b2', '#65a30d'];
-var BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
-var BN_DAYS = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
-var EN_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/* ---------- Translations ---------- */
+
+var I18N = {
+  bn: {
+    appTitle: 'বাইতো সময় হিসাব',
+    brandSub: 'Baito Hours Calculator',
+    installApp: 'অ্যাপ ইনস্টল করো',
+    install: 'ইনস্টল',
+    help: 'সাহায্য',
+    helpAbout: 'সাহায্য ও অ্যাপ সম্পর্কে',
+    close: 'বন্ধ করো',
+    installBannerTitle: 'ফোনে অ্যাপের মতো ব্যবহার করো',
+    installHintIOS: 'iPhone-এ: Safari-তে Share বোতাম → Add to Home Screen → Add',
+    installHintAndroid: 'Android-এ: Chrome মেনু (⋮) → Install app / অ্যাপ ইনস্টল করুন',
+    installHintReady: 'এক চাপেই হোম স্ক্রিনে অ্যাপ বসে যাবে।',
+    summary: 'সারাংশ',
+    monthTotal: 'এই মাসের মোট',
+    last7: 'শেষ ৭ দিন',
+    status: 'অবস্থা',
+    shiftsCount: '{n}টি শিফট',
+    limitLine: 'সীমা {limit}h ({period}) · {hm}',
+    normalPeriod: 'সাধারণ',
+    vacationPeriod: 'বন্ধের সময়',
+    overMsg: 'সীমা পেরিয়ে গেছে! সাবধান হও',
+    canWorkMore: 'আরও {x} কাজ করা যাবে',
+    myJobs: 'আমার জব',
+    addJob: 'জব যোগ করো',
+    jobsHint: 'জবের নামে চাপ দিলে নাম/রং বদলাতে পারবে। সব জবের ঘণ্টা মিলিয়েই সীমা হিসাব হয়।',
+    jobThisMonth: 'এই মাসে {dec} ({hm})',
+    monthTable: 'মাসের হিসাব',
+    monthSheets: 'মাসের শিট',
+    dateInMonth: 'তারিখ (এই মাসের শিটে)',
+    dayOfMonth: 'মাসের তারিখ',
+    shiftMonthHint: 'শুধু তারিখটা বেছে নাও — মাসটা এই শিটেরই থাকবে।',
+    prevMonth: 'আগের মাস',
+    nextMonth: 'পরের মাস',
+    today: 'আজ',
+    zoom: 'জুম',
+    zoomOut: 'ছোট করো',
+    zoomIn: 'বড় করো',
+    fit: 'ফিট',
+    addShift: 'শিফট যোগ করো',
+    savePdf: 'PDF সেভ করো',
+    pdfHint: 'প্রিন্টের স্ক্রিনে Destination/গন্তব্য হিসেবে "Save as PDF" বেছে নাও',
+    pdfAllSafe: 'এই মাসে সব দিন সীমার ভেতরে — SAFE',
+    pdfOverDays: 'এই মাসে {n} দিন সীমা পেরিয়েছে — OVER',
+    editShift: 'শিফট বদলাও',
+    colDate: 'তারিখ',
+    colDay: 'বার',
+    colJob: 'জব',
+    colStart: 'শুরু',
+    colEnd: 'শেষ',
+    colBreak: 'বিরতি',
+    colHours: 'ঘণ্টা',
+    col7day: '৭ দিনের মোট',
+    footMonthTotal: 'মাসের মোট (সব জব)',
+    tableHint: 'খালি তারিখের সারিতে চাপ দিলে শিফট যোগ হবে, শিফটের সারিতে চাপ দিলে বদলাতে পারবে। <span class="vacation-dot"></span> চিহ্ন মানে বন্ধের দিন। ৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে — যেমন ডিসেম্বরের শেষের শিফট জানুয়ারির প্রথম দিনগুলোর হিসাবে ধরা হয়।',
+    breakUnit: 'মি.',
+    vacationDay: 'বন্ধের দিন',
+    vacationSettings: 'বন্ধ ও সেটিংস',
+    vacation: 'বন্ধের সময়',
+    addVacation: 'বন্ধ যোগ করো',
+    editVacation: 'বন্ধ বদলাও',
+    vacationHint: 'বন্ধের সময়ে সপ্তাহে {vac} ঘণ্টা পর্যন্ত কাজ করা যায়, সাধারণ সময়ে {normal} ঘণ্টা।',
+    vacationEmpty: 'কোনো বন্ধ যোগ করা হয়নি। স্কুল বন্ধের তারিখ যোগ করলে সেই সময়ে সীমা {vac} ঘণ্টা হবে।',
+    vacationBadge: 'বন্ধ',
+    vacationPerWeek: 'সীমা {vac}h/সপ্তাহ',
+    settings: 'সেটিংস',
+    deleteAll: 'সব ডেটা মুছো',
+    footerNote: 'তোমার হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই থাকে, অন্য কেউ দেখতে পারে না।',
+    start24: 'শুরু (24h)',
+    end24: 'শেষ (24h)',
+    startHour: 'শুরুর ঘণ্টা',
+    startMin: 'শুরুর মিনিট',
+    endHour: 'শেষের ঘণ্টা',
+    endMin: 'শেষের মিনিট',
+    breakMinutes: 'বিরতি (মিনিট)',
+    previewTotal: 'মোট: {hm} ({dec})',
+    nextDay: 'পরের দিন',
+    overnightHint: 'রাত পেরোনো শিফটে শেষের ঘণ্টা 24–32 দিয়ে বেছে নাও (যেমন পরের দিন সকাল ৬টা = 30:00)। শেষের সময় শুরুর চেয়ে আগে দিলেও পরের দিন ধরা হবে।',
+    delete: 'মুছো',
+    cancel: 'বাতিল',
+    save: 'সেভ করো',
+    ok: 'বুঝেছি',
+    jobName: 'জবের নাম',
+    jobNamePh: 'যেমন: রামেন দোকান',
+    color: 'রং',
+    deleteJob: 'জব মুছো',
+    newJob: 'নতুন জব',
+    editJob: 'জব বদলাও',
+    jobKeepOne: 'কমপক্ষে একটা জব থাকতেই হবে, তাই এটা মোছা যাবে না।',
+    jobHasShifts: 'এই জবে {n}টি শিফট আছে — আগে শিফটগুলো মুছো বা অন্য জবে নাও, তারপর জব মোছা যাবে।',
+    vacFrom: 'বন্ধ শুরু',
+    vacTo: 'বন্ধ শেষ',
+    vacationModalHint: 'এই সময়ে সপ্তাহের সীমা হবে <strong>{vac}</strong> ঘণ্টা। বন্ধ মাস পেরিয়েও হতে পারে।',
+    normalLimitLabel: 'সাধারণ সময়ে সপ্তাহের সীমা (ঘণ্টা)',
+    vacationLimitLabel: 'বন্ধের সময়ে সপ্তাহের সীমা (ঘণ্টা)',
+    pickDate: 'তারিখ বেছে নাও',
+    checkTimes: 'সময় ঠিক আছে কিনা দেখো — শেষের সময় শুরুর পরে হতে হবে, আর বিরতি কাজের সময়ের চেয়ে বেশি হতে পারে না',
+    shiftSaved: 'শিফট সেভ হয়েছে ✓',
+    shiftAdded: 'শিফট যোগ হয়েছে ✓',
+    confirmDeleteShift: 'এই শিফটটা মুছে ফেলবে?',
+    shiftDeleted: 'শিফট মোছা হয়েছে',
+    enterJobName: 'জবের নাম দাও',
+    jobSaved: 'জব সেভ হয়েছে ✓',
+    jobAdded: 'নতুন জব যোগ হয়েছে ✓',
+    confirmDeleteJob: 'এই জবটা মুছে ফেলবে?',
+    jobDeleted: 'জব মোছা হয়েছে',
+    pickBothDates: 'দুইটা তারিখই বেছে নাও',
+    endBeforeStart: 'শেষের তারিখ শুরুর আগের হতে পারে না',
+    vacationSaved: 'বন্ধ সেভ হয়েছে ✓',
+    vacationAdded: 'বন্ধ যোগ হয়েছে — এই সময়ে সীমা {vac} ঘণ্টা ✓',
+    confirmDeleteVacation: 'এই বন্ধের সময়টা মুছে ফেলবে?',
+    vacationDeleted: 'বন্ধ মোছা হয়েছে',
+    enterNumbers: 'ঠিক সংখ্যা বসাও',
+    settingsSaved: 'সেটিংস সেভ হয়েছে ✓',
+    confirmDeleteAll1: 'সব শিফট, জব আর বন্ধের তথ্য মুছে একদম নতুন করে শুরু করবে? এটা ফেরানো যাবে না।',
+    confirmDeleteAll2: 'নিশ্চিত তো? সব ডেটা চিরতরে মুছে যাবে।',
+    allDeleted: 'সব ডেটা মোছা হয়েছে — নতুন করে শুরু',
+    zoomFitted: 'স্ক্রিনে ফিট করা হয়েছে ({pct}%)',
+    appInstalled: 'অ্যাপ ইনস্টল হয়েছে 🎉',
+    months: ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'],
+    monthTitle: '{month} {year}',
+    days: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
+    hm: '{h} ঘণ্টা {m} মিনিট',
+    helpBody:
+      '<p><strong>বাইতো সময় হিসাব</strong> — Creator by Mohammad Hafiz</p>' +
+      '<p>জাপানে বাইতো করা ছাত্রদের জন্য। মাসের সব শিফট বসালে নিজে নিজেই হিসাব হবে: কোন দিন কত ঘণ্টা, মাসে মোট কত, আর সপ্তাহের সীমা পেরিয়ে গেলে <strong>OVER</strong> সতর্কবার্তা।</p>' +
+      '<h4>নিয়ম</h4><ul>' +
+      '<li>সাধারণ সময়ে: সপ্তাহে সর্বোচ্চ <strong>28 ঘণ্টা</strong></li>' +
+      '<li>স্কুল বন্ধের সময়ে: সপ্তাহে সর্বোচ্চ <strong>40 ঘণ্টা</strong></li>' +
+      '<li>দুইটা বা বেশি জব থাকলে সব জবের ঘণ্টা <strong>মিলিয়ে</strong> হিসাব হয়</li>' +
+      '<li>রাত ১টায় শেষ হওয়া শিফটও ঠিকমতো হিসাব হয়</li>' +
+      '<li>৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে — ডিসেম্বরের শেষ সপ্তাহ আর জানুয়ারির প্রথম দিনগুলো একসাথে হিসাব হয়, তাই দুই শিট মিলিয়ে OVER হলেও ধরা পড়বে</li></ul>' +
+      '<h4>মাসের শিট</h4><p>প্রতিটা মাস আলাদা শিট — টেবিলের উপরের ট্যাবে চাপ দিয়ে ডিসেম্বর, জানুয়ারি এভাবে মাস বদলাও। শিফট যোগ করার সময় শুধু তারিখটা বেছে নিলেই হবে, মাসটা ওই শিটেরই থাকবে।</p>' +
+      '<h4>মাসের PDF সেভ</h4><p>যে মাসের শিট খোলা আছে, টেবিলের উপরের <strong>PDF সেভ করো</strong> বোতামে চাপ দিলে ওই মাসের পুরো হিসাব PDF ফাইল হিসেবে সেভ করা যাবে। প্রিন্টের স্ক্রিন এলে Destination/গন্তব্য হিসেবে <strong>Save as PDF</strong> বেছে নাও।</p>' +
+      '<h4>ফোনে ইনস্টল</h4>' +
+      '<p><strong>Android:</strong> লিংকটা Chrome-এ খুলো → উপরের "অ্যাপ ইনস্টল করো" বোতামে চাপ দাও। বোতাম না এলে Chrome-এর মেনু (⋮) → "Install app / অ্যাপ ইনস্টল করুন"।</p>' +
+      '<p><strong>iPhone:</strong> লিংকটা Safari-তে খুলো → নিচের <strong>Share</strong> বোতাম → <strong>Add to Home Screen</strong> → <strong>Add</strong>। হোম স্ক্রিনে অ্যাপের আইকন বসে যাবে।</p>' +
+      '<p>Play Store বা App Store লাগবে না। ইনস্টলের পর ইন্টারনেট ছাড়াও চলবে।</p>' +
+      '<h4>তোমার ডেটা</h4>' +
+      '<p>সব হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই সেভ থাকে। অন্য কেউ দেখতে পারে না। ফোন বদলালে বা ব্রাউজারের ডেটা মুছলে হিসাবও মুছে যাবে, তাই মাঝে মাঝে স্ক্রিনশট রেখে দিও।</p>'
+  },
+  en: {
+    appTitle: 'Baito Hours Calculator',
+    brandSub: 'Baito time tracker for students in Japan',
+    installApp: 'Install app',
+    install: 'Install',
+    help: 'Help',
+    helpAbout: 'Help & About',
+    close: 'Close',
+    installBannerTitle: 'Use it like an app on your phone',
+    installHintIOS: 'iPhone: in Safari tap Share → Add to Home Screen → Add',
+    installHintAndroid: 'Android: Chrome menu (⋮) → Install app',
+    installHintReady: 'One tap puts the app on your home screen.',
+    summary: 'Summary',
+    monthTotal: 'Month total',
+    last7: 'Last 7 days',
+    status: 'Status',
+    shiftsCount: '{n} shifts',
+    limitLine: 'Limit {limit}h ({period}) · {hm}',
+    normalPeriod: 'normal',
+    vacationPeriod: 'vacation',
+    overMsg: 'Over the limit! Be careful',
+    canWorkMore: 'You can work {x} more',
+    myJobs: 'My jobs',
+    addJob: 'Add job',
+    jobsHint: 'Tap a job name to change its name/color. The limit is calculated across all jobs combined.',
+    jobThisMonth: 'this month {dec} ({hm})',
+    monthTable: 'Monthly sheet',
+    monthSheets: 'Month sheets',
+    dateInMonth: 'Date (in this month sheet)',
+    dayOfMonth: 'Day of month',
+    shiftMonthHint: 'Just pick the day — the month stays as this sheet.',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    today: 'Today',
+    zoom: 'Zoom',
+    zoomOut: 'Zoom out',
+    zoomIn: 'Zoom in',
+    fit: 'Fit',
+    addShift: 'Add shift',
+    savePdf: 'Save PDF',
+    pdfHint: 'In the print screen, choose "Save as PDF" as the destination',
+    pdfAllSafe: 'Every day this month is within the limit — SAFE',
+    pdfOverDays: '{n} day(s) this month went over the limit — OVER',
+    editShift: 'Edit shift',
+    colDate: 'Date',
+    colDay: 'Day',
+    colJob: 'Job',
+    colStart: 'Start',
+    colEnd: 'End',
+    colBreak: 'Break',
+    colHours: 'Hours',
+    col7day: '7-day total',
+    footMonthTotal: 'Month total (all jobs)',
+    tableHint: 'Tap an empty date row to add a shift; tap a shift row to edit it. <span class="vacation-dot"></span> marks a vacation day. The 7-day total stays connected across months and years — late-December shifts count in early January.',
+    breakUnit: 'min',
+    vacationDay: 'Vacation day',
+    vacationSettings: 'Vacation & settings',
+    vacation: 'Vacation',
+    addVacation: 'Add vacation',
+    editVacation: 'Edit vacation',
+    vacationHint: 'During vacation you can work up to {vac} hours a week; in normal periods, {normal} hours.',
+    vacationEmpty: 'No vacation added yet. Add your school holiday dates and the limit becomes {vac} hours for that period.',
+    vacationBadge: 'Vacation',
+    vacationPerWeek: 'limit {vac}h/week',
+    settings: 'Settings',
+    deleteAll: 'Delete all data',
+    footerNote: 'Your records stay only on your own phone/browser. Nobody else can see them.',
+    start24: 'Start (24h)',
+    end24: 'End (24h)',
+    startHour: 'Start hour',
+    startMin: 'Start minute',
+    endHour: 'End hour',
+    endMin: 'End minute',
+    breakMinutes: 'Break (minutes)',
+    previewTotal: 'Total: {hm} ({dec})',
+    nextDay: 'next day',
+    overnightHint: 'For overnight shifts pick an end hour of 24–32 (e.g. 06:00 next morning = 30:00). An end earlier than the start also counts as the next day.',
+    delete: 'Delete',
+    cancel: 'Cancel',
+    save: 'Save',
+    ok: 'OK',
+    jobName: 'Job name',
+    jobNamePh: 'e.g. Ramen shop',
+    color: 'Color',
+    deleteJob: 'Delete job',
+    newJob: 'New job',
+    editJob: 'Edit job',
+    jobKeepOne: 'At least one job must remain, so this one cannot be deleted.',
+    jobHasShifts: 'This job has {n} shifts — delete them or move them to another job first, then the job can be deleted.',
+    vacFrom: 'Vacation from',
+    vacTo: 'Vacation to',
+    vacationModalHint: 'The weekly limit in this period will be <strong>{vac}</strong> hours. A vacation can span across months.',
+    normalLimitLabel: 'Normal weekly limit (hours)',
+    vacationLimitLabel: 'Vacation weekly limit (hours)',
+    pickDate: 'Pick a date',
+    checkTimes: 'Check the times — the end must be after the start, and the break cannot be longer than the shift',
+    shiftSaved: 'Shift saved ✓',
+    shiftAdded: 'Shift added ✓',
+    confirmDeleteShift: 'Delete this shift?',
+    shiftDeleted: 'Shift deleted',
+    enterJobName: 'Enter a job name',
+    jobSaved: 'Job saved ✓',
+    jobAdded: 'New job added ✓',
+    confirmDeleteJob: 'Delete this job?',
+    jobDeleted: 'Job deleted',
+    pickBothDates: 'Pick both dates',
+    endBeforeStart: 'The end date cannot be before the start date',
+    vacationSaved: 'Vacation saved ✓',
+    vacationAdded: 'Vacation added — limit is {vac} hours in this period ✓',
+    confirmDeleteVacation: 'Delete this vacation period?',
+    vacationDeleted: 'Vacation deleted',
+    enterNumbers: 'Enter valid numbers',
+    settingsSaved: 'Settings saved ✓',
+    confirmDeleteAll1: 'Delete all shifts, jobs and vacations and start fresh? This cannot be undone.',
+    confirmDeleteAll2: 'Are you sure? All data will be permanently deleted.',
+    allDeleted: 'All data deleted — fresh start',
+    zoomFitted: 'Fitted to screen ({pct}%)',
+    appInstalled: 'App installed 🎉',
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    monthTitle: '{month} {year}',
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    hm: '{h}h {m}m',
+    helpBody:
+      '<p><strong>Baito Hours Calculator</strong> — Creator by Mohammad Hafiz</p>' +
+      '<p>For students working part-time (baito) in Japan. Enter all your shifts for the month and it calculates automatically: hours per day, the monthly total, and an <strong>OVER</strong> warning if you pass the weekly limit.</p>' +
+      '<h4>Rules</h4><ul>' +
+      '<li>Normal periods: max <strong>28 hours</strong> per week</li>' +
+      '<li>School holidays: max <strong>40 hours</strong> per week</li>' +
+      '<li>With two or more jobs, all jobs are counted <strong>combined</strong></li>' +
+      '<li>Shifts ending at 1 a.m. are calculated correctly</li>' +
+      '<li>The 7-day total stays connected across months and years — the last week of December and the first days of January are counted together, so an OVER across two sheets is still caught</li></ul>' +
+      '<h4>Month sheets</h4><p>Each month is its own sheet — tap the tabs above the table to switch between December, January, and so on. When adding a shift, just pick the day; the month stays as that sheet.</p>' +
+      '<h4>Save the month as PDF</h4><p>Tap the <strong>Save PDF</strong> button above the table to save the open month sheet as a PDF file. When the print screen appears, choose <strong>Save as PDF</strong> as the destination.</p>' +
+      '<h4>Install on your phone</h4>' +
+      '<p><strong>Android:</strong> open the link in Chrome → tap the "Install app" button at the top. If no button appears, use the Chrome menu (⋮) → "Install app".</p>' +
+      '<p><strong>iPhone:</strong> open the link in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>. The app icon appears on your home screen.</p>' +
+      '<p>No Play Store or App Store needed. After installing, it works offline too.</p>' +
+      '<h4>Your data</h4>' +
+      '<p>All records are saved only on your own phone/browser. Nobody else can see them. If you change phones or clear browser data, the records are erased too, so keep a screenshot now and then.</p>'
+  },
+  ja: {
+    appTitle: 'バイト時間計算',
+    brandSub: '留学生のためのシフト時間計算',
+    installApp: 'アプリをインストール',
+    install: 'インストール',
+    help: 'ヘルプ',
+    helpAbout: 'ヘルプ・このアプリについて',
+    close: '閉じる',
+    installBannerTitle: 'スマホでアプリのように使えます',
+    installHintIOS: 'iPhone：Safariで共有ボタン → ホーム画面に追加 → 追加',
+    installHintAndroid: 'Android：Chromeメニュー（⋮）→ アプリをインストール',
+    installHintReady: 'ワンタップでホーム画面にアプリが追加されます。',
+    summary: '概要',
+    monthTotal: '今月の合計',
+    last7: '直近7日間',
+    status: '状態',
+    shiftsCount: '{n}件のシフト',
+    limitLine: '上限 {limit}h（{period}）· {hm}',
+    normalPeriod: '通常期間',
+    vacationPeriod: '休暇期間',
+    overMsg: '上限を超えています！注意してください',
+    canWorkMore: 'あと {x} 働けます',
+    myJobs: '仕事',
+    addJob: '仕事を追加',
+    jobsHint: '仕事名をタップすると名前・色を変更できます。上限はすべての仕事の合計で計算されます。',
+    jobThisMonth: '今月 {dec}（{hm}）',
+    monthTable: '月別シート',
+    monthSheets: '月別シート',
+    dateInMonth: '日付（この月のシート）',
+    dayOfMonth: '日',
+    shiftMonthHint: '日だけ選んでください。月はこのシートのままです。',
+    prevMonth: '前の月',
+    nextMonth: '次の月',
+    today: '今日',
+    zoom: 'ズーム',
+    zoomOut: '縮小',
+    zoomIn: '拡大',
+    fit: 'フィット',
+    addShift: 'シフト追加',
+    savePdf: 'PDF保存',
+    pdfHint: '印刷画面で送信先に「PDFに保存」を選んでください',
+    pdfAllSafe: '今月はすべての日が上限以内です — SAFE',
+    pdfOverDays: '今月は{n}日、上限を超えています — OVER',
+    editShift: 'シフトを編集',
+    colDate: '日付',
+    colDay: '曜日',
+    colJob: '仕事',
+    colStart: '開始',
+    colEnd: '終了',
+    colBreak: '休憩',
+    colHours: '時間',
+    col7day: '7日間合計',
+    footMonthTotal: '今月の合計（全ての仕事）',
+    tableHint: '空の日付の行をタップするとシフトを追加、シフトの行をタップすると編集できます。<span class="vacation-dot"></span> は休暇日です。7日間合計は月や年をまたいでもつながっています（12月末のシフトは1月初めの計算に入ります）。',
+    breakUnit: '分',
+    vacationDay: '休暇日',
+    vacationSettings: '休暇期間と設定',
+    vacation: '休暇期間',
+    addVacation: '休暇期間を追加',
+    editVacation: '休暇期間を編集',
+    vacationHint: '休暇期間は週{vac}時間まで、通常期間は週{normal}時間まで働けます。',
+    vacationEmpty: '休暇期間はまだ登録されていません。学校の休みの日付を追加すると、その期間の上限は{vac}時間になります。',
+    vacationBadge: '休暇',
+    vacationPerWeek: '上限 {vac}h/週',
+    settings: '設定',
+    deleteAll: '全データを削除',
+    footerNote: '記録は自分のスマホ／ブラウザにだけ保存されます。他の人は見ることができません。',
+    start24: '開始（24時間制）',
+    end24: '終了（24時間制）',
+    startHour: '開始の時',
+    startMin: '開始の分',
+    endHour: '終了の時',
+    endMin: '終了の分',
+    breakMinutes: '休憩（分）',
+    previewTotal: '合計：{hm}（{dec}）',
+    nextDay: '翌日',
+    overnightHint: '深夜シフトは終了を24〜32時で選んでください（例：翌朝6時＝30:00）。終了が開始より早い場合も翌日として計算します。',
+    delete: '削除',
+    cancel: 'キャンセル',
+    save: '保存',
+    ok: 'OK',
+    jobName: '仕事名',
+    jobNamePh: '例：ラーメン店',
+    color: '色',
+    deleteJob: '仕事を削除',
+    newJob: '新しい仕事',
+    editJob: '仕事を編集',
+    jobKeepOne: '仕事は最低1つ必要なので、これは削除できません。',
+    jobHasShifts: 'この仕事には{n}件のシフトがあります。先にシフトを削除するか他の仕事へ移してください。',
+    vacFrom: '休暇開始日',
+    vacTo: '休暇終了日',
+    vacationModalHint: 'この期間の週の上限は <strong>{vac}</strong> 時間になります。月をまたいでも大丈夫です。',
+    normalLimitLabel: '通常期間の週の上限（時間）',
+    vacationLimitLabel: '休暇期間の週の上限（時間）',
+    pickDate: '日付を選んでください',
+    checkTimes: '時間を確認してください。終了は開始より後で、休憩は勤務時間より短くしてください',
+    shiftSaved: 'シフトを保存しました ✓',
+    shiftAdded: 'シフトを追加しました ✓',
+    confirmDeleteShift: 'このシフトを削除しますか？',
+    shiftDeleted: 'シフトを削除しました',
+    enterJobName: '仕事名を入力してください',
+    jobSaved: '仕事を保存しました ✓',
+    jobAdded: '新しい仕事を追加しました ✓',
+    confirmDeleteJob: 'この仕事を削除しますか？',
+    jobDeleted: '仕事を削除しました',
+    pickBothDates: '開始日と終了日の両方を選んでください',
+    endBeforeStart: '終了日が開始日より前になっています',
+    vacationSaved: '休暇期間を保存しました ✓',
+    vacationAdded: '休暇期間を追加しました。この期間の上限は{vac}時間です ✓',
+    confirmDeleteVacation: 'この休暇期間を削除しますか？',
+    vacationDeleted: '休暇期間を削除しました',
+    enterNumbers: '正しい数字を入力してください',
+    settingsSaved: '設定を保存しました ✓',
+    confirmDeleteAll1: 'すべてのシフト・仕事・休暇期間を削除して最初から始めますか？元に戻せません。',
+    confirmDeleteAll2: '本当によろしいですか？全データが完全に削除されます。',
+    allDeleted: '全データを削除しました',
+    zoomFitted: '画面に合わせました（{pct}%）',
+    appInstalled: 'アプリをインストールしました 🎉',
+    months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+    monthTitle: '{year}年{month}',
+    days: ['日', '月', '火', '水', '木', '金', '土'],
+    hm: '{h}時間{m}分',
+    helpBody:
+      '<p><strong>バイト時間計算</strong> — Creator by Mohammad Hafiz</p>' +
+      '<p>日本でアルバイトをする留学生のためのアプリです。1か月のシフトを入力すると、1日ごとの時間、月の合計、そして週の上限を超えたときの <strong>OVER</strong> 警告が自動で計算されます。</p>' +
+      '<h4>ルール</h4><ul>' +
+      '<li>通常期間：週に最大 <strong>28時間</strong></li>' +
+      '<li>学校の休暇期間：週に最大 <strong>40時間</strong></li>' +
+      '<li>仕事が2つ以上ある場合は、すべて<strong>合計</strong>して計算します</li>' +
+      '<li>深夜1時に終わるシフトも正しく計算できます</li>' +
+      '<li>7日間合計は月や年をまたいでもつながっています。12月の最後の週と1月初めの日は一緒に計算されるので、2つのシートにまたがってOVERになっても分かります</li></ul>' +
+      '<h4>月別シート</h4><p>月ごとにシートが分かれています。表の上のタブをタップして12月、1月など月を切り替えてください。シフトを追加するときは日だけ選べば大丈夫です。月はそのシートのままです。</p>' +
+      '<h4>月シートをPDF保存</h4><p>表の上の<strong>PDF保存</strong>ボタンをタップすると、開いている月のシートをPDFファイルとして保存できます。印刷画面で送信先に<strong>「PDFに保存」</strong>を選んでください。</p>' +
+      '<h4>スマホにインストール</h4>' +
+      '<p><strong>Android：</strong>リンクをChromeで開く → 上の「アプリをインストール」ボタンをタップ。ボタンが出ない場合はChromeメニュー（⋮）→「アプリをインストール」。</p>' +
+      '<p><strong>iPhone：</strong>リンクをSafariで開く → <strong>共有</strong>ボタン → <strong>ホーム画面に追加</strong> → <strong>追加</strong>。ホーム画面にアイコンが表示されます。</p>' +
+      '<p>Play StoreやApp Storeは不要です。インストール後はオフラインでも使えます。</p>' +
+      '<h4>あなたのデータ</h4>' +
+      '<p>記録は自分のスマホ／ブラウザにだけ保存されます。他の人は見ることができません。機種変更やブラウザのデータ削除で記録も消えるので、ときどきスクリーンショットを残しておきましょう。</p>'
+  }
+};
+
+var currentLang = 'bn';
+
+function t(key, params) {
+  var dict = I18N[currentLang] || I18N.bn;
+  var str = dict[key] != null ? dict[key] : (I18N.bn[key] != null ? I18N.bn[key] : key);
+  if (params) {
+    Object.keys(params).forEach(function (k) {
+      str = String(str).split('{' + k + '}').join(params[k]);
+    });
+  }
+  return str;
+}
+
+function setLanguage(lang) {
+  if (I18N[lang]) currentLang = lang;
+  return currentLang;
+}
 
 /* ---------- Pure calculation helpers (also unit-testable in Node) ---------- */
 
@@ -15,11 +460,13 @@ function timeToMinutes(t) {
   return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
 }
 
-/* Worked minutes for one shift. End <= start means the shift crosses midnight. */
+/* Worked minutes for one shift. End earlier than start means the shift
+   crosses midnight (legacy entry); extended ends (24-32) already encode
+   that. Equal start/end is zero-length, not a 24-hour shift. */
 function shiftMinutes(start, end, breakMin) {
   var s = timeToMinutes(start);
   var e = timeToMinutes(end);
-  if (e <= s) e += 24 * 60;
+  if (e < s) e += 24 * 60;
   var worked = e - s - (parseInt(breakMin, 10) || 0);
   return worked > 0 ? worked : 0;
 }
@@ -30,7 +477,7 @@ function minutesToDecimal(min) {
 
 function formatHM(min) {
   min = Math.max(0, Math.round(min));
-  return Math.floor(min / 60) + ' ঘণ্টা ' + (min % 60) + ' মিনিট';
+  return t('hm', { h: Math.floor(min / 60), m: min % 60 });
 }
 
 function formatDecimal(min) {
@@ -94,7 +541,10 @@ if (typeof module !== 'undefined' && module.exports) {
     isVacationDay: isVacationDay,
     limitForDate: limitForDate,
     rolling7Minutes: rolling7Minutes,
-    isOver: isOver
+    isOver: isOver,
+    t: t,
+    setLanguage: setLanguage,
+    I18N: I18N
   };
 }
 
@@ -111,7 +561,7 @@ if (typeof document !== 'undefined') {
         jobs: [{ id: uid(), name: 'Job 1', color: JOB_COLORS[0] }],
         shifts: [],
         vacations: [],
-        settings: { normalLimit: 28, vacationLimit: 40, monthlyTarget: 120 },
+        settings: { normalLimit: 28, vacationLimit: 40 },
         installDismissed: false
       };
     }
@@ -124,7 +574,18 @@ if (typeof document !== 'undefined') {
         if (!s || !Array.isArray(s.jobs) || !s.jobs.length) return defaultState();
         s.shifts = Array.isArray(s.shifts) ? s.shifts : [];
         s.vacations = Array.isArray(s.vacations) ? s.vacations : [];
-        s.settings = Object.assign({ normalLimit: 28, vacationLimit: 40, monthlyTarget: 120 }, s.settings || {});
+        // Keep only the two weekly limits, as valid positive numbers.
+        // (Older saved data may carry a monthlyTarget field — it is
+        // dropped here; shifts, jobs and vacations are untouched.)
+        var saved = s.settings || {};
+        var validLimit = function (v, fallback) {
+          v = parseFloat(v);
+          return isFinite(v) && v > 0 ? v : fallback;
+        };
+        s.settings = {
+          normalLimit: validLimit(saved.normalLimit, 28),
+          vacationLimit: validLimit(saved.vacationLimit, 40)
+        };
         return s;
       } catch (e) {
         return defaultState();
@@ -136,6 +597,18 @@ if (typeof document !== 'undefined') {
     var viewYear = today.getFullYear();
     var viewMonth = today.getMonth(); // 0-11
     var zoom = 1;
+    var hasSavedZoom = false;
+    try {
+      var savedZoom = parseFloat(localStorage.getItem(ZOOM_KEY));
+      if (isFinite(savedZoom) && savedZoom >= ZOOM_MIN && savedZoom <= ZOOM_MAX) {
+        zoom = savedZoom; hasSavedZoom = true;
+      }
+    } catch (e) { /* default 100% / auto-fit on phones */ }
+
+    try {
+      var savedLang = localStorage.getItem(LANG_KEY);
+      if (savedLang && I18N[savedLang]) currentLang = savedLang;
+    } catch (e) { /* default Bengali */ }
 
     function save() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage full/blocked */ }
@@ -158,15 +631,105 @@ if (typeof document !== 'undefined') {
       var p = monthPrefix();
       return state.shifts.filter(function (s) { return s.date.indexOf(p) === 0; });
     }
+    function monthKey(year, month) {
+      return year + '-' + String(month + 1).padStart(2, '0');
+    }
+    function shiftedMonth(year, month, delta) {
+      var d = new Date(year, month + delta, 1);
+      return [d.getFullYear(), d.getMonth()];
+    }
+
+    /* Month sheet tabs: one sheet per month, like a spreadsheet workbook.
+       Shows every month that has shifts, the current month, and the months
+       either side of the open sheet so he can move forward/back. */
+    function renderMonthTabs() {
+      var wrap = $('monthTabs');
+      if (!wrap) return;
+      var counts = {};
+      state.shifts.forEach(function (s) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s.date)) {
+          var k = s.date.slice(0, 7);
+          counts[k] = (counts[k] || 0) + 1;
+        }
+      });
+      var keys = {};
+      Object.keys(counts).forEach(function (k) { keys[k] = true; });
+      var now = new Date();
+      [
+        shiftedMonth(viewYear, viewMonth, -1), [viewYear, viewMonth], shiftedMonth(viewYear, viewMonth, 1),
+        shiftedMonth(now.getFullYear(), now.getMonth(), -1),
+        [now.getFullYear(), now.getMonth()],
+        shiftedMonth(now.getFullYear(), now.getMonth(), 1)
+      ].forEach(function (ym) { keys[monthKey(ym[0], ym[1])] = true; });
+
+      wrap.innerHTML = '';
+      var activeBtn = null;
+      Object.keys(keys).sort().forEach(function (k) {
+        var y = parseInt(k.slice(0, 4), 10);
+        var m = parseInt(k.slice(5, 7), 10) - 1;
+        var isActive = y === viewYear && m === viewMonth;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'month-tab' + (isActive ? ' active' : '');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.innerHTML = esc(t('monthTitle', { month: t('months')[m], year: y })) +
+          (counts[k] ? '<span class="tab-count">' + counts[k] + '</span>' : '');
+        btn.addEventListener('click', function () {
+          viewYear = y; viewMonth = m;
+          render();
+        });
+        if (isActive) activeBtn = btn;
+        wrap.appendChild(btn);
+      });
+      if (activeBtn) {
+        wrap.scrollLeft = Math.max(0, activeBtn.offsetLeft - (wrap.clientWidth - activeBtn.offsetWidth) / 2);
+      }
+    }
+    function limitParams() {
+      return { vac: state.settings.vacationLimit, normal: state.settings.normalLimit };
+    }
 
     var toastTimer = null;
     function toast(msg) {
-      var t = $('toast');
-      t.textContent = msg;
-      t.hidden = false;
+      var el = $('toast');
+      el.textContent = msg;
+      el.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+      toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
     }
+
+    /* ----- Language ----- */
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      document.title = t('appTitle') + ' — Creator by Mohammad Hafiz';
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        el.textContent = t(el.getAttribute('data-i18n'), limitParams());
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+        el.innerHTML = t(el.getAttribute('data-i18n-html'), limitParams());
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+        el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+      });
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setLanguage(btn.getAttribute('data-lang'));
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) { /* ignore */ }
+        applyLanguage();
+        render();
+        refreshInstallUI();
+      });
+    });
 
     /* ----- Rendering ----- */
 
@@ -174,30 +737,28 @@ if (typeof document !== 'undefined') {
       var monthShifts = shiftsInMonth();
       var monthMin = monthShifts.reduce(function (a, s) { return a + shiftMinutes(s.start, s.end, s.breakMin); }, 0);
       $('monthTotalValue').textContent = formatHM(monthMin);
-      $('monthTotalSub').textContent = formatDecimal(monthMin) + ' · ' + monthShifts.length + 'টি শিফট';
+      $('monthTotalSub').textContent = formatDecimal(monthMin) + ' · ' + t('shiftsCount', { n: monthShifts.length });
 
       var todayStr = toDateStr(new Date());
       var weekMin = rolling7Minutes(todayStr, state.shifts);
       var limit = limitForDate(todayStr, state);
       var vac = isVacationDay(todayStr, state.vacations);
       $('weekTotalValue').textContent = formatDecimal(weekMin);
-      $('weekLimitSub').textContent = 'সীমা ' + limit + 'h (' + (vac ? 'বন্ধের সময়' : 'সাধারণ') + ') · ' + formatHM(weekMin);
+      $('weekLimitSub').textContent = t('limitLine', {
+        limit: limit,
+        period: t(vac ? 'vacationPeriod' : 'normalPeriod'),
+        hm: formatHM(weekMin)
+      });
 
       var over = weekMin > limit * 60;
       var statusEl = $('statusValue');
       statusEl.textContent = over ? 'OVER ⚠️' : 'SAFE';
-      statusEl.className = 'card-value ' + (over ? 'status-over' : 'status-safe');
+      statusEl.className = 'stat-value ' + (over ? 'status-over' : 'status-safe');
       $('statusCard').classList.toggle('over', over);
       $('statusSub').textContent = over
-        ? 'সীমা পেরিয়ে গেছে! সাবধান হও'
-        : 'আরও ' + formatDecimal(limit * 60 - weekMin) + ' কাজ করা যাবে';
+        ? t('overMsg')
+        : t('canWorkMore', { x: formatDecimal(limit * 60 - weekMin) });
 
-      var target = state.settings.monthlyTarget;
-      var leftMin = target * 60 - monthMin;
-      $('targetLeftValue').textContent = formatDecimal(Math.max(0, leftMin));
-      $('targetSub').textContent = leftMin >= 0
-        ? 'লক্ষ্য ' + target + 'h · বাকি ' + formatHM(leftMin)
-        : 'লক্ষ্য ' + target + 'h পেরিয়ে গেছে (' + formatHM(-leftMin) + ' বেশি)';
     }
 
     function renderJobs() {
@@ -214,14 +775,17 @@ if (typeof document !== 'undefined') {
         btn.innerHTML =
           '<span class="job-dot" style="background:' + esc(job.color) + '"></span>' +
           '<span class="job-name">' + esc(job.name) + '</span>' +
-          '<span class="job-total">এই মাসে ' + formatDecimal(min) + ' (' + formatHM(min) + ')</span>';
+          '<span class="job-total">' + esc(t('jobThisMonth', { dec: formatDecimal(min), hm: formatHM(min) })) + '</span>';
         btn.addEventListener('click', function () { openJobModal(job.id); });
         wrap.appendChild(btn);
       });
     }
 
     function renderTable() {
-      $('monthTitle').textContent = BN_MONTHS[viewMonth] + ' ' + viewYear;
+      $('monthTitle').textContent = t('monthTitle', {
+        month: t('months')[viewMonth],
+        year: viewYear
+      });
       var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       var todayStr = toDateStr(new Date());
       var tbody = $('sheetBody');
@@ -251,8 +815,8 @@ if (typeof document !== 'undefined') {
           if (dow === 0 || dow === 6) tr.classList.add('weekend');
 
           var dateCell = idx === 0
-            ? '<td class="date-cell">' + d + (vac ? '<span class="vacation-dot" title="বন্ধের দিন"></span>' : '') + '</td>' +
-              '<td>' + BN_DAYS[dow] + ' <span class="en">' + EN_DAYS[dow] + '</span></td>'
+            ? '<td class="date-cell">' + d + (vac ? '<span class="vacation-dot" title="' + esc(t('vacationDay')) + '"></span>' : '') + '</td>' +
+              '<td>' + esc(t('days')[dow]) + '</td>'
             : '<td class="date-cell"></td><td></td>';
 
           var cells;
@@ -262,12 +826,12 @@ if (typeof document !== 'undefined') {
             cells =
               '<td><span class="job-tag"><span class="job-dot" style="background:' + esc(job.color) + '"></span>' + esc(job.name) + '</span></td>' +
               '<td class="num">' + esc(shift.start) + '</td>' +
-              '<td class="num">' + esc(shift.end) + '</td>' +
-              '<td class="num">' + (shift.breakMin || 0) + ' মি.</td>' +
+              '<td class="num">' + esc(displayEnd(shift)) + '</td>' +
+              '<td class="num">' + (shift.breakMin || 0) + ' ' + esc(t('breakUnit')) + '</td>' +
               '<td class="num strong">' + minutesToDecimal(min).toFixed(2) + '</td>';
           } else {
             cells =
-              '<td class="empty-cell">＋ শিফট যোগ করো</td>' +
+              '<td class="empty-cell">＋ ' + esc(t('addShift')) + '</td>' +
               '<td class="empty-cell">—</td><td class="empty-cell">—</td>' +
               '<td class="empty-cell">—</td><td class="empty-cell">—</td>';
           }
@@ -297,8 +861,10 @@ if (typeof document !== 'undefined') {
       var wrap = $('vacationList');
       wrap.innerHTML = '';
       if (!state.vacations.length) {
-        wrap.innerHTML = '<p class="vacation-empty">কোনো বন্ধ যোগ করা হয়নি। স্কুল বন্ধের তারিখ যোগ করলে সেই সময়ে সীমা ' +
-          state.settings.vacationLimit + ' ঘণ্টা হবে।</p>';
+        var p = document.createElement('p');
+        p.className = 'vacation-empty';
+        p.textContent = t('vacationEmpty', limitParams());
+        wrap.appendChild(p);
         return;
       }
       state.vacations
@@ -308,8 +874,8 @@ if (typeof document !== 'undefined') {
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'vacation-item';
-          btn.innerHTML = '<span class="vac-badge">বন্ধ</span><span>' + esc(v.start) + ' → ' + esc(v.end) +
-            '</span><span class="en">সীমা ' + state.settings.vacationLimit + 'h/সপ্তাহ</span>';
+          btn.innerHTML = '<span class="vac-badge">' + esc(t('vacationBadge')) + '</span><span>' + esc(v.start) + ' → ' + esc(v.end) +
+            '</span><span class="en">' + esc(t('vacationPerWeek', limitParams())) + '</span>';
           btn.addEventListener('click', function () { openVacationModal(v.id); });
           wrap.appendChild(btn);
         });
@@ -318,6 +884,7 @@ if (typeof document !== 'undefined') {
     function render() {
       renderSummary();
       renderJobs();
+      renderMonthTabs();
       renderTable();
       renderVacations();
     }
@@ -342,8 +909,16 @@ if (typeof document !== 'undefined') {
 
     /* ----- Shift form ----- */
 
+    /* End hour uses extended notation: 24-32 mean after midnight
+       (e.g. 30:00 = 06:00 next day), as is common in Japan. */
+    var END_HOUR_MAX = 32;
+
     function fillTimeSelects() {
-      [['startHour', 24], ['endHour', 24], ['startMin', 60], ['endMin', 60]].forEach(function (pair) {
+      var keep = {};
+      ['startHour', 'startMin', 'endHour', 'endMin'].forEach(function (id) {
+        keep[id] = $(id).value;
+      });
+      [['startHour', 24], ['startMin', 60], ['endMin', 60]].forEach(function (pair) {
         var sel = $(pair[0]);
         sel.innerHTML = '';
         for (var i = 0; i < pair[1]; i++) {
@@ -353,14 +928,62 @@ if (typeof document !== 'undefined') {
           sel.appendChild(opt);
         }
       });
+      var endSel = $('endHour');
+      endSel.innerHTML = '';
+      for (var h = 0; h <= END_HOUR_MAX; h++) {
+        var o = document.createElement('option');
+        o.value = String(h).padStart(2, '0');
+        o.textContent = h >= 24
+          ? h + ' (= ' + String(h - 24).padStart(2, '0') + ':00 ' + t('nextDay') + ')'
+          : o.value;
+        endSel.appendChild(o);
+      }
+      Object.keys(keep).forEach(function (id) {
+        if (keep[id]) $(id).value = keep[id];
+      });
     }
     fillTimeSelects();
 
+    /* Display an overnight end in extended notation (01:39 after an
+       evening start shows as 25:39), matching how it is entered. */
+    function displayEnd(shift) {
+      var endH = parseInt(shift.end.split(':')[0], 10) || 0;
+      if (endH < 24 && timeToMinutes(shift.end) < timeToMinutes(shift.start) && endH + 24 <= END_HOUR_MAX) {
+        return String(endH + 24).padStart(2, '0') + ':' + shift.end.split(':')[1];
+      }
+      return shift.end;
+    }
+
     var editingShiftId = null;
+    /* The shift form lives inside the open month sheet: year/month come
+       automatically from that sheet, he only picks the day (1-31). */
+    var formYear = viewYear;
+    var formMonth = viewMonth;
+
+    function fillDaySelect(selectedDay) {
+      var daysInMonth = new Date(formYear, formMonth + 1, 0).getDate();
+      var day = Math.min(Math.max(1, selectedDay || 1), daysInMonth);
+      $('shiftMonthLabel').textContent = t('monthTitle', {
+        month: t('months')[formMonth], year: formYear
+      });
+      var sel = $('shiftDay');
+      sel.innerHTML = '';
+      for (var d = 1; d <= daysInMonth; d++) {
+        var dow = new Date(formYear, formMonth, d).getDay();
+        var opt = document.createElement('option');
+        opt.value = String(d);
+        opt.textContent = currentLang === 'ja'
+          ? d + '日（' + t('days')[dow] + '）'
+          : d + ' (' + t('days')[dow] + ')';
+        sel.appendChild(opt);
+      }
+      sel.value = String(day);
+    }
 
     function shiftFormValues() {
+      var day = parseInt($('shiftDay').value, 10) || 0;
       return {
-        date: $('shiftDate').value,
+        date: monthKey(formYear, formMonth) + '-' + String(day).padStart(2, '0'),
         jobId: $('shiftJob').value,
         start: $('startHour').value + ':' + $('startMin').value,
         end: $('endHour').value + ':' + $('endMin').value,
@@ -371,15 +994,20 @@ if (typeof document !== 'undefined') {
     function updateShiftPreview() {
       var v = shiftFormValues();
       var min = shiftMinutes(v.start, v.end, v.breakMin);
-      $('shiftPreview').textContent = 'মোট: ' + formatHM(min) + ' (' + formatDecimal(min) + ')';
+      var day = parseInt($('shiftDay').value, 10) || 1;
+      var dateLabel = t('monthTitle', { month: t('months')[formMonth], year: formYear }) +
+        (currentLang === 'ja' ? day + '日' : ', ' + day);
+      $('shiftPreview').textContent = dateLabel + ' · ' +
+        t('previewTotal', { hm: formatHM(min), dec: formatDecimal(min) });
     }
-    ['startHour', 'startMin', 'endHour', 'endMin', 'shiftBreak'].forEach(function (id) {
+    ['shiftDay', 'startHour', 'startMin', 'endHour', 'endMin', 'shiftBreak'].forEach(function (id) {
       $(id).addEventListener('change', updateShiftPreview);
       $(id).addEventListener('input', updateShiftPreview);
     });
 
     function openShiftModal(shiftId, presetDate) {
       editingShiftId = shiftId || null;
+      fillTimeSelects(); // refresh extended-hour labels in current language
       var jobSel = $('shiftJob');
       jobSel.innerHTML = '';
       state.jobs.forEach(function (job) {
@@ -390,21 +1018,28 @@ if (typeof document !== 'undefined') {
       });
 
       var shift = shiftId ? state.shifts.find(function (s) { return s.id === shiftId; }) : null;
-      $('shiftModalTitle').innerHTML = shift
-        ? 'শিফট বদলাও <span class="en">Edit shift</span>'
-        : 'শিফট যোগ করো <span class="en">Add shift</span>';
+      $('shiftModalTitle').textContent = t(shift ? 'editShift' : 'addShift');
       $('deleteShiftBtn').hidden = !shift;
 
       if (shift) {
-        $('shiftDate').value = shift.date;
+        formYear = parseInt(shift.date.slice(0, 4), 10);
+        formMonth = parseInt(shift.date.slice(5, 7), 10) - 1;
+        fillDaySelect(parseInt(shift.date.slice(8, 10), 10));
         jobSel.value = shift.jobId;
         $('startHour').value = shift.start.split(':')[0];
         $('startMin').value = shift.start.split(':')[1];
-        $('endHour').value = shift.end.split(':')[0];
-        $('endMin').value = shift.end.split(':')[1];
+        var shownEnd = displayEnd(shift);
+        $('endHour').value = shownEnd.split(':')[0];
+        $('endMin').value = shownEnd.split(':')[1];
         $('shiftBreak').value = shift.breakMin || 0;
       } else {
-        $('shiftDate').value = presetDate || toDateStr(new Date());
+        formYear = viewYear;
+        formMonth = viewMonth;
+        var now = new Date();
+        var presetDay = presetDate
+          ? parseInt(presetDate.slice(8, 10), 10)
+          : (viewYear === now.getFullYear() && viewMonth === now.getMonth() ? now.getDate() : 1);
+        fillDaySelect(presetDay);
         $('startHour').value = '18'; $('startMin').value = '00';
         $('endHour').value = '22'; $('endMin').value = '00';
         $('shiftBreak').value = 0;
@@ -416,32 +1051,37 @@ if (typeof document !== 'undefined') {
     $('shiftForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = shiftFormValues();
-      if (!v.date) { toast('তারিখ বেছে নাও'); return; }
-      if (shiftMinutes(v.start, v.end, v.breakMin) <= 0) {
-        toast('সময় ঠিক আছে কিনা দেখো — বিরতি কাজের সময়ের চেয়ে বেশি হতে পারে না');
+      var dayNum = parseInt($('shiftDay').value, 10);
+      var daysInFormMonth = new Date(formYear, formMonth + 1, 0).getDate();
+      if (!(dayNum >= 1 && dayNum <= daysInFormMonth)) { toast(t('pickDate')); return; }
+      var workedMin = shiftMinutes(v.start, v.end, v.breakMin);
+      if (workedMin <= 0 || workedMin > 24 * 60) {
+        toast(t('checkTimes'));
         return;
       }
       if (editingShiftId) {
         var s = state.shifts.find(function (x) { return x.id === editingShiftId; });
         if (s) Object.assign(s, v);
-        toast('শিফট সেভ হয়েছে ✓');
+        toast(t('shiftSaved'));
       } else {
         state.shifts.push(Object.assign({ id: uid() }, v));
-        toast('শিফট যোগ হয়েছে ✓');
+        toast(t('shiftAdded'));
       }
       save();
+      viewYear = formYear;
+      viewMonth = formMonth;
       closeModal($('shiftModal'));
       render();
     });
 
     $('deleteShiftBtn').addEventListener('click', function () {
       if (!editingShiftId) return;
-      if (!confirm('এই শিফটটা মুছে ফেলবে?')) return;
+      if (!confirm(t('confirmDeleteShift'))) return;
       state.shifts = state.shifts.filter(function (s) { return s.id !== editingShiftId; });
       save();
       closeModal($('shiftModal'));
       render();
-      toast('শিফট মোছা হয়েছে');
+      toast(t('shiftDeleted'));
     });
 
     $('addShiftBtn').addEventListener('click', function () { openShiftModal(null); });
@@ -459,7 +1099,7 @@ if (typeof document !== 'undefined') {
         btn.type = 'button';
         btn.className = 'color-swatch' + (color === selectedJobColor ? ' selected' : '');
         btn.style.background = color;
-        btn.setAttribute('aria-label', 'রং ' + color);
+        btn.setAttribute('aria-label', t('color') + ' ' + color);
         btn.addEventListener('click', function () {
           selectedJobColor = color;
           renderColorSwatches();
@@ -471,9 +1111,7 @@ if (typeof document !== 'undefined') {
     function openJobModal(jobId) {
       editingJobId = jobId || null;
       var job = jobId ? state.jobs.find(function (j) { return j.id === jobId; }) : null;
-      $('jobModalTitle').innerHTML = job
-        ? 'জব বদলাও <span class="en">Edit job</span>'
-        : 'নতুন জব <span class="en">New job</span>';
+      $('jobModalTitle').textContent = t(job ? 'editJob' : 'newJob');
       $('jobName').value = job ? job.name : 'Job ' + (state.jobs.length + 1);
       selectedJobColor = job ? job.color : JOB_COLORS[state.jobs.length % JOB_COLORS.length];
       renderColorSwatches();
@@ -484,8 +1122,8 @@ if (typeof document !== 'undefined') {
       $('deleteJobBtn').disabled = !canDelete;
       $('deleteJobBtn').style.opacity = canDelete ? '1' : '.45';
       $('jobDeleteHint').textContent = !job ? ''
-        : state.jobs.length <= 1 ? 'কমপক্ষে একটা জব থাকতেই হবে, তাই এটা মোছা যাবে না।'
-        : shiftCount > 0 ? 'এই জবে ' + shiftCount + 'টি শিফট আছে — আগে শিফটগুলো মুছো বা অন্য জবে নাও, তারপর জব মোছা যাবে।'
+        : state.jobs.length <= 1 ? t('jobKeepOne')
+        : shiftCount > 0 ? t('jobHasShifts', { n: shiftCount })
         : '';
       openModal('jobModal');
       setTimeout(function () { $('jobName').focus(); $('jobName').select(); }, 60);
@@ -496,14 +1134,14 @@ if (typeof document !== 'undefined') {
     $('jobForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var name = $('jobName').value.trim();
-      if (!name) { toast('জবের নাম দাও'); return; }
+      if (!name) { toast(t('enterJobName')); return; }
       if (editingJobId) {
         var job = state.jobs.find(function (j) { return j.id === editingJobId; });
         if (job) { job.name = name; job.color = selectedJobColor; }
-        toast('জব সেভ হয়েছে ✓');
+        toast(t('jobSaved'));
       } else {
         state.jobs.push({ id: uid(), name: name, color: selectedJobColor });
-        toast('নতুন জব যোগ হয়েছে ✓');
+        toast(t('jobAdded'));
       }
       save();
       closeModal($('jobModal'));
@@ -514,12 +1152,12 @@ if (typeof document !== 'undefined') {
       if (!editingJobId) return;
       var shiftCount = state.shifts.filter(function (s) { return s.jobId === editingJobId; }).length;
       if (state.jobs.length <= 1 || shiftCount > 0) return; // protected
-      if (!confirm('এই জবটা মুছে ফেলবে?')) return;
+      if (!confirm(t('confirmDeleteJob'))) return;
       state.jobs = state.jobs.filter(function (j) { return j.id !== editingJobId; });
       save();
       closeModal($('jobModal'));
       render();
-      toast('জব মোছা হয়েছে');
+      toast(t('jobDeleted'));
     });
 
     /* ----- Vacation form ----- */
@@ -529,11 +1167,8 @@ if (typeof document !== 'undefined') {
     function openVacationModal(vacationId) {
       editingVacationId = vacationId || null;
       var v = vacationId ? state.vacations.find(function (x) { return x.id === vacationId; }) : null;
-      $('vacationModalTitle').innerHTML = v
-        ? 'বন্ধ বদলাও <span class="en">Edit vacation</span>'
-        : 'বন্ধ যোগ করো <span class="en">Add vacation</span>';
+      $('vacationModalTitle').textContent = t(v ? 'editVacation' : 'addVacation');
       $('deleteVacationBtn').hidden = !v;
-      $('vacationLimitHint').textContent = state.settings.vacationLimit;
       $('vacationStart').value = v ? v.start : toDateStr(new Date());
       $('vacationEnd').value = v ? v.end : addDays(toDateStr(new Date()), 13);
       openModal('vacationModal');
@@ -545,15 +1180,15 @@ if (typeof document !== 'undefined') {
       e.preventDefault();
       var start = $('vacationStart').value;
       var end = $('vacationEnd').value;
-      if (!start || !end) { toast('দুইটা তারিখই বেছে নাও'); return; }
-      if (end < start) { toast('শেষের তারিখ শুরুর আগের হতে পারে না'); return; }
+      if (!start || !end) { toast(t('pickBothDates')); return; }
+      if (end < start) { toast(t('endBeforeStart')); return; }
       if (editingVacationId) {
         var v = state.vacations.find(function (x) { return x.id === editingVacationId; });
         if (v) { v.start = start; v.end = end; }
-        toast('বন্ধ সেভ হয়েছে ✓');
+        toast(t('vacationSaved'));
       } else {
         state.vacations.push({ id: uid(), start: start, end: end });
-        toast('বন্ধ যোগ হয়েছে — এই সময়ে সীমা ' + state.settings.vacationLimit + ' ঘণ্টা ✓');
+        toast(t('vacationAdded', limitParams()));
       }
       save();
       closeModal($('vacationModal'));
@@ -562,12 +1197,12 @@ if (typeof document !== 'undefined') {
 
     $('deleteVacationBtn').addEventListener('click', function () {
       if (!editingVacationId) return;
-      if (!confirm('এই বন্ধের সময়টা মুছে ফেলবে?')) return;
+      if (!confirm(t('confirmDeleteVacation'))) return;
       state.vacations = state.vacations.filter(function (v) { return v.id !== editingVacationId; });
       save();
       closeModal($('vacationModal'));
       render();
-      toast('বন্ধ মোছা হয়েছে');
+      toast(t('vacationDeleted'));
     });
 
     /* ----- Settings / delete all ----- */
@@ -575,7 +1210,6 @@ if (typeof document !== 'undefined') {
     $('settingsBtn').addEventListener('click', function () {
       $('normalLimit').value = state.settings.normalLimit;
       $('vacationLimit').value = state.settings.vacationLimit;
-      $('monthlyTarget').value = state.settings.monthlyTarget;
       openModal('settingsModal');
     });
 
@@ -583,25 +1217,25 @@ if (typeof document !== 'undefined') {
       e.preventDefault();
       var normal = parseFloat($('normalLimit').value);
       var vac = parseFloat($('vacationLimit').value);
-      var target = parseFloat($('monthlyTarget').value);
-      if (!(normal > 0) || !(vac > 0) || !(target >= 0)) {
-        toast('ঠিক সংখ্যা বসাও');
+      if (!(normal > 0) || !(vac > 0)) {
+        toast(t('enterNumbers'));
         return;
       }
-      state.settings = { normalLimit: normal, vacationLimit: vac, monthlyTarget: target };
+      state.settings = { normalLimit: normal, vacationLimit: vac };
       save();
       closeModal($('settingsModal'));
+      applyLanguage(); // hints embed the limit numbers
       render();
-      toast('সেটিংস সেভ হয়েছে ✓');
+      toast(t('settingsSaved'));
     });
 
     $('deleteAllBtn').addEventListener('click', function () {
-      if (!confirm('সব শিফট, জব আর বন্ধের তথ্য মুছে একদম নতুন করে শুরু করবে? এটা ফেরানো যাবে না।')) return;
-      if (!confirm('নিশ্চিত তো? সব ডেটা চিরতরে মুছে যাবে।')) return;
+      if (!confirm(t('confirmDeleteAll1'))) return;
+      if (!confirm(t('confirmDeleteAll2'))) return;
       state = defaultState();
       save();
       render();
-      toast('সব ডেটা মোছা হয়েছে — নতুন করে শুরু');
+      toast(t('allDeleted'));
     });
 
     /* ----- Month navigation & zoom ----- */
@@ -620,27 +1254,146 @@ if (typeof document !== 'undefined') {
       render();
     });
 
-    function applyZoom() {
+    function applyZoom(persist) {
       document.documentElement.style.setProperty('--zoom', zoom);
       $('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+      if (persist) {
+        try { localStorage.setItem(ZOOM_KEY, String(zoom)); } catch (e) { /* ignore */ }
+      }
     }
-    $('zoomInBtn').addEventListener('click', function () {
-      zoom = Math.min(1.6, Math.round((zoom + 0.1) * 10) / 10);
-      applyZoom();
-    });
-    $('zoomOutBtn').addEventListener('click', function () {
-      zoom = Math.max(0.6, Math.round((zoom - 0.1) * 10) / 10);
-      applyZoom();
-    });
-    $('zoomFitBtn').addEventListener('click', function () {
-      zoom = 1; applyZoom();
+    function zoomStep(dir) {
+      // Finer 5% steps in the small range phones need, 10% above 60%.
+      var step = (dir < 0 ? zoom <= 0.6 : zoom < 0.6) ? 0.05 : 0.1;
+      zoom = Math.round((zoom + dir * step) * 100) / 100;
+      zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
+      applyZoom(true);
+    }
+    // Fit the WHOLE table (all 9 columns, one line per row) inside the
+    // screen width, even if the text gets very small. Iterates because
+    // a few fixed-size bits (borders, dots) do not scale perfectly.
+    function fitZoom(showToast) {
       var wrap = $('tableWrap');
       var table = $('sheetTable');
-      var ratio = table.scrollWidth > 0 ? wrap.clientWidth / table.scrollWidth : 1;
-      zoom = Math.max(0.6, Math.min(1, Math.floor(ratio * 20) / 20 || 1));
-      applyZoom();
-      toast('স্ক্রিনে ফিট করা হয়েছে (' + Math.round(zoom * 100) + '%)');
+      if (!wrap || !table || !wrap.clientWidth) return;
+      zoom = 1; applyZoom(false);
+      for (var i = 0; i < 6; i++) {
+        if (table.scrollWidth <= wrap.clientWidth) break; // already fits, one line
+        var ratio = (wrap.clientWidth - 1) / table.scrollWidth;
+        zoom = Math.max(ZOOM_MIN, Math.min(1, Math.floor(zoom * ratio * 100) / 100));
+        applyZoom(false);
+        if (zoom <= ZOOM_MIN) break;
+      }
+      applyZoom(true);
+      if (showToast) toast(t('zoomFitted', { pct: Math.round(zoom * 100) }));
+    }
+    $('zoomInBtn').addEventListener('click', function () { zoomStep(1); });
+    $('zoomOutBtn').addEventListener('click', function () { zoomStep(-1); });
+    $('zoomFitBtn').addEventListener('click', function () { fitZoom(true); });
+
+
+    /* ----- Save month as PDF (print stylesheet + Save as PDF) ----- */
+
+    // Builds a clean, print-only copy of the open month sheet. Using the
+    // browser's own print-to-PDF keeps Bengali/Japanese text correct with
+    // system fonts — no external library needed.
+    function buildPrintSheet() {
+      var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      var byDate = {};
+      state.shifts.forEach(function (s) {
+        (byDate[s.date] = byDate[s.date] || []).push(s);
+      });
+
+      var rowsHtml = '';
+      var overDays = 0;
+      for (var d = 1; d <= daysInMonth; d++) {
+        var dateStr = monthPrefix() + '-' + String(d).padStart(2, '0');
+        var dow = parseDate(dateStr).getDay();
+        var dayShifts = (byDate[dateStr] || []).slice().sort(function (a, b) {
+          return a.start < b.start ? -1 : 1;
+        });
+        var rollMin = rolling7Minutes(dateStr, state.shifts);
+        var limit = limitForDate(dateStr, state);
+        var over = rollMin > limit * 60;
+        if (over) overDays++;
+        var vac = isVacationDay(dateStr, state.vacations);
+
+        var rows = dayShifts.length ? dayShifts : [null];
+        rows.forEach(function (shift, idx) {
+          var dateCell = idx === 0
+            ? '<td>' + d + (vac ? ' <span class="print-vac" title="' + esc(t('vacationDay')) + '">●</span>' : '') + '</td><td>' + esc(t('days')[dow]) + '</td>'
+            : '<td></td><td></td>';
+          var cells;
+          if (shift) {
+            var job = jobById(shift.jobId);
+            var min = shiftMinutes(shift.start, shift.end, shift.breakMin);
+            cells =
+              '<td><span class="print-dot" style="background:' + esc(job.color) + '"></span>' + esc(job.name) + '</td>' +
+              '<td class="num">' + esc(shift.start) + '</td>' +
+              '<td class="num">' + esc(displayEnd(shift)) + '</td>' +
+              '<td class="num">' + (shift.breakMin || 0) + ' ' + esc(t('breakUnit')) + '</td>' +
+              '<td class="num strong">' + minutesToDecimal(min).toFixed(2) + '</td>';
+          } else {
+            cells = '<td></td><td></td><td></td><td></td><td></td>';
+          }
+          var rollCell = idx === 0
+            ? '<td class="num">' + minutesToDecimal(rollMin).toFixed(2) + ' / ' + limit + '</td>' +
+              '<td><span class="pill ' + (over ? 'pill-over' : 'pill-safe') + '">' + (over ? 'OVER' : 'SAFE') + '</span></td>'
+            : '<td></td><td></td>';
+          rowsHtml += '<tr' + (dow === 0 || dow === 6 ? ' class="weekend"' : '') + '>' +
+            dateCell + cells + rollCell + '</tr>';
+        });
+      }
+
+      var monthShifts = shiftsInMonth();
+      var monthMin = monthShifts.reduce(function (a, s) {
+        return a + shiftMinutes(s.start, s.end, s.breakMin);
+      }, 0);
+      var jobTotalsHtml = state.jobs.map(function (job) {
+        var min = monthShifts
+          .filter(function (s) { return s.jobId === job.id; })
+          .reduce(function (a, s) { return a + shiftMinutes(s.start, s.end, s.breakMin); }, 0);
+        return '<li><span class="print-dot" style="background:' + esc(job.color) + '"></span>' +
+          esc(job.name) + ': <strong>' + esc(formatDecimal(min)) + '</strong> (' + esc(formatHM(min)) + ')</li>';
+      }).join('');
+
+      var monthLabel = t('monthTitle', { month: t('months')[viewMonth], year: viewYear });
+      $('printSheet').innerHTML =
+        '<div class="print-head">' +
+          '<h1>' + esc(t('appTitle')) + ' — ' + esc(monthLabel) + '</h1>' +
+          '<p class="print-credit">Creator by Mohammad Hafiz</p>' +
+        '</div>' +
+        '<table class="print-table"><thead><tr>' +
+          '<th>' + esc(t('colDate')) + '</th><th>' + esc(t('colDay')) + '</th>' +
+          '<th>' + esc(t('colJob')) + '</th><th>' + esc(t('colStart')) + '</th>' +
+          '<th>' + esc(t('colEnd')) + '</th><th>' + esc(t('colBreak')) + '</th>' +
+          '<th>' + esc(t('colHours')) + '</th><th>' + esc(t('col7day')) + '</th>' +
+          '<th>' + esc(t('status')) + '</th>' +
+        '</tr></thead><tbody>' + rowsHtml + '</tbody>' +
+        '<tfoot><tr><td colspan="6" class="foot-label">' + esc(t('footMonthTotal')) + '</td>' +
+          '<td class="num strong">' + minutesToDecimal(monthMin).toFixed(2) + '</td>' +
+          '<td colspan="2" class="num">' + esc(formatHM(monthMin)) + ' · ' +
+            esc(t('shiftsCount', { n: monthShifts.length })) + '</td></tr></tfoot></table>' +
+        '<div class="print-summary">' +
+          '<div><h2>' + esc(t('myJobs')) + '</h2><ul>' + jobTotalsHtml + '</ul></div>' +
+          '<div><h2>' + esc(t('status')) + '</h2><p class="' + (overDays ? 'print-over' : 'print-safe') + '">' +
+            esc(overDays ? t('pdfOverDays', { n: overDays }) : t('pdfAllSafe')) + '</p></div>' +
+        '</div>';
+    }
+
+    var titleBeforePrint = null;
+    function printMonthPdf() {
+      buildPrintSheet();
+      toast(t('pdfHint'));
+      // Browsers suggest the page title as the PDF file name.
+      titleBeforePrint = document.title;
+      document.title = 'baito-hours-' + monthPrefix();
+      setTimeout(function () { window.print(); }, 700);
+    }
+    window.addEventListener('beforeprint', buildPrintSheet);
+    window.addEventListener('afterprint', function () {
+      if (titleBeforePrint) { document.title = titleBeforePrint; titleBeforePrint = null; }
     });
+    $('pdfBtn').addEventListener('click', printMonthPdf);
 
     /* ----- Help & install ----- */
 
@@ -655,15 +1408,9 @@ if (typeof document !== 'undefined') {
       var show = !isStandalone && !state.installDismissed;
       $('installBanner').hidden = !show;
       $('installBtn').hidden = isStandalone;
-      if (isIOS) {
-        $('installBannerHint').textContent =
-          'iPhone-এ: Safari-তে Share বোতাম → Add to Home Screen → Add';
-      } else if (!deferredInstallPrompt) {
-        $('installBannerHint').textContent =
-          'Android-এ: Chrome মেনু (⋮) → Install app / অ্যাপ ইনস্টল করুন';
-      } else {
-        $('installBannerHint').textContent = 'এক চাপেই হোম স্ক্রিনে অ্যাপ বসে যাবে।';
-      }
+      $('installBannerHint').textContent = isIOS
+        ? t('installHintIOS')
+        : (!deferredInstallPrompt ? t('installHintAndroid') : t('installHintReady'));
     }
 
     window.addEventListener('beforeinstallprompt', function (e) {
@@ -675,7 +1422,7 @@ if (typeof document !== 'undefined') {
       deferredInstallPrompt = null;
       isStandalone = true;
       refreshInstallUI();
-      toast('অ্যাপ ইনস্টল হয়েছে 🎉');
+      toast(t('appInstalled'));
     });
 
     function promptInstall() {
@@ -704,8 +1451,12 @@ if (typeof document !== 'undefined') {
     /* ----- Boot ----- */
 
     save(); // persist defaults on first open
-    applyZoom();
+    applyZoom(false);
+    applyLanguage();
     render();
+    // Phones: start fitted so a full row is visible in one line,
+    // unless the user already picked their own zoom.
+    if (!hasSavedZoom && $('tableWrap').clientWidth < 760) fitZoom(false);
     refreshInstallUI();
 
     if ('serviceWorker' in navigator) {
