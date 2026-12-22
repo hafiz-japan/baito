@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>বাইতো সময় হিসাব — Creator by Hafiz</title>
+<meta name="description" content="জাপানে বাইতো করা ছাত্রদের জন্য শিফটের সময় হিসাবের অ্যাপ। সপ্তাহে ২৮/৪০ ঘণ্টার সীমা, SAFE/OVER সতর্কবার্তা।">
+<meta name="theme-color" content="#0b7a5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="বাইতো হিসাব">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="44" height="44" role="img" aria-label="logo">
+        <circle cx="24" cy="24" r="21" fill="#ffffff" opacity="0.18"/>
+        <circle cx="24" cy="24" r="16.5" fill="none" stroke="#ffffff" stroke-width="3"/>
+        <path d="M24 14.5 V24 L31 28.5" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="24" r="2.4" fill="#ffd166"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>বাইতো সময় হিসাব</h1>
+      <p class="brand-sub">Baito Hours Calculator &middot; <span class="credit">Creator by Hafiz</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="installBtn" class="btn btn-light" type="button" hidden>📲 অ্যাপ ইনস্টল করো <span class="en">Install</span></button>
+    <button id="helpBtn" class="btn btn-ghost" type="button">সাহায্য <span class="en">Help</span></button>
+  </div>
+</header>
+
+<div id="installBanner" class="install-banner" hidden>
+  <div class="install-banner-text">
+    <strong>ফোনে অ্যাপের মতো ব্যবহার করো</strong>
+    <span id="installBannerHint">লিংকটা ব্রাউজারে খুলে হোম স্ক্রিনে যোগ করলেই অ্যাপের মতো চলবে।</span>
+  </div>
+  <button id="installBannerBtn" class="btn btn-primary btn-sm" type="button">ইনস্টল <span class="en">Install</span></button>
+  <button id="installBannerClose" class="icon-btn" type="button" aria-label="বন্ধ করো">✕</button>
+</div>
+
+<main class="container">
+
+  <!-- Summary cards -->
+  <section class="cards" aria-label="সারাংশ">
+    <div class="card">
+      <p class="card-label">এই মাসের মোট <span class="en">Month total</span></p>
+      <p class="card-value" id="monthTotalValue">0 ঘণ্টা 0 মিনিট</p>
+      <p class="card-sub" id="monthTotalSub">0.00 h &middot; 0টি শিফট</p>
+    </div>
+    <div class="card">
+      <p class="card-label">শেষ ৭ দিন <span class="en">Last 7 days</span></p>
+      <p class="card-value" id="weekTotalValue">0.00 h</p>
+      <p class="card-sub" id="weekLimitSub">সীমা 28h (সাধারণ)</p>
+    </div>
+    <div class="card" id="statusCard">
+      <p class="card-label">অবস্থা <span class="en">Status</span></p>
+      <p class="card-value status-safe" id="statusValue">SAFE</p>
+      <p class="card-sub" id="statusSub">সীমার ভেতরে আছো</p>
+    </div>
+    <div class="card">
+      <p class="card-label">মাসের লক্ষ্য বাকি <span class="en">Target left</span></p>
+      <p class="card-value" id="targetLeftValue">120.00 h</p>
+      <p class="card-sub" id="targetSub">লক্ষ্য 120h</p>
+    </div>
+  </section>
+
+  <!-- Jobs -->
+  <section class="panel" aria-label="জব">
+    <div class="panel-head">
+      <h2>আমার জব <span class="en">My jobs</span></h2>
+      <button id="addJobBtn" class="btn btn-primary btn-sm" type="button">＋ জব যোগ করো <span class="en">Add job</span></button>
+    </div>
+    <div id="jobChips" class="job-chips"></div>
+    <p class="hint">জবের নামে চাপ দিলে নাম/রং বদলাতে পারবে। সব জবের ঘণ্টা মিলিয়েই সীমা হিসাব হয়।</p>
+  </section>
+
+  <!-- Month table -->
+  <section class="panel table-panel" aria-label="মাসের হিসাব">
+    <div class="table-toolbar">
+      <div class="month-nav">
+        <button id="prevMonthBtn" class="icon-btn bordered" type="button" aria-label="আগের মাস">‹</button>
+        <h2 id="monthTitle">—</h2>
+        <button id="nextMonthBtn" class="icon-btn bordered" type="button" aria-label="পরের মাস">›</button>
+        <button id="todayBtn" class="btn btn-outline btn-sm" type="button">আজ <span class="en">Today</span></button>
+      </div>
+      <div class="toolbar-actions">
+        <div class="zoom-controls" role="group" aria-label="জুম">
+          <button id="zoomOutBtn" class="icon-btn bordered" type="button" aria-label="ছোট করো">−</button>
+          <span id="zoomLabel">100%</span>
+          <button id="zoomInBtn" class="icon-btn bordered" type="button" aria-label="বড় করো">＋</button>
+          <button id="zoomFitBtn" class="btn btn-outline btn-sm" type="button">ফিট <span class="en">Fit</span></button>
+        </div>
+        <button id="addShiftBtn" class="btn btn-primary btn-sm" type="button">＋ শিফট যোগ করো <span class="en">Add shift</span></button>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <table class="sheet" id="sheetTable">
+        <thead>
+          <tr>
+            <th>তারিখ<br><span class="en">Date</span></th>
+            <th>বার<br><span class="en">Day</span></th>
+            <th>জব<br><span class="en">Job</span></th>
+            <th>শুরু<br><span class="en">Start</span></th>
+            <th>শেষ<br><span class="en">End</span></th>
+            <th>বিরতি<br><span class="en">Break</span></th>
+            <th>ঘণ্টা<br><span class="en">Hours</span></th>
+            <th>৭ দিনের মোট<br><span class="en">7-day total</span></th>
+            <th>অবস্থা<br><span class="en">Status</span></th>
+          </tr>
+        </thead>
+        <tbody id="sheetBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6" class="foot-label">মাসের মোট (সব জব) <span class="en">Month total</span></td>
+            <td id="footMonthTotal" class="num strong">0.00</td>
+            <td colspan="2" id="footMonthHM" class="num">0 ঘণ্টা 0 মিনিট</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="hint">খালি তারিখের সারিতে চাপ দিলে শিফট যোগ হবে, শিফটের সারিতে চাপ দিলে বদলাতে পারবে। <span class="vacation-dot"></span> চিহ্ন মানে বন্ধের দিন (সীমা 40h)।</p>
+  </section>
+
+  <!-- Vacations + settings -->
+  <section class="panel" aria-label="বন্ধ ও সেটিংস">
+    <div class="panel-head">
+      <h2>বন্ধের সময় <span class="en">Vacation</span></h2>
+      <button id="addVacationBtn" class="btn btn-outline btn-sm" type="button">＋ বন্ধ যোগ করো <span class="en">Add vacation</span></button>
+    </div>
+    <div id="vacationList" class="vacation-list"></div>
+    <p class="hint">বন্ধের সময়ে সপ্তাহে 40 ঘণ্টা পর্যন্ত কাজ করা যায়, সাধারণ সময়ে 28 ঘণ্টা।</p>
+    <div class="settings-row">
+      <button id="settingsBtn" class="btn btn-outline btn-sm" type="button">⚙️ সেটিংস <span class="en">Settings</span></button>
+      <button id="deleteAllBtn" class="btn btn-danger-outline btn-sm" type="button">সব ডেটা মুছো <span class="en">Delete all</span></button>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <p><strong>বাইতো সময় হিসাব</strong> &middot; Creator by Hafiz</p>
+    <p class="hint">তোমার হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই থাকে, অন্য কেউ দেখতে পারে না।</p>
+  </footer>
+</main>
+
+<!-- Shift modal -->
+<div class="modal-backdrop" id="shiftModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shiftModalTitle">
+    <div class="modal-head">
+      <h3 id="shiftModalTitle">শিফট যোগ করো <span class="en">Add shift</span></h3>
+      <button class="icon-btn modal-close" type="button" data-close aria-label="বন্ধ">✕</button>
+    </div>
+    <form id="shiftForm">
+      <label class="field">
+        <span>তারিখ <span class="en">Date</span></span>
+        <input type="date" id="shiftDate" required>
+      </label>
+      <label class="field">
+        <span>জব <span class="en">Job</span></span>
+        <select id="shiftJob"></select>
+      </label>
+      <div class="time-row">
+        <div class="field">
+          <span>শুরু <span class="en">Start (24h)</span></span>
+          <div class="time-selects">
+            <select id="startHour" aria-label="শুরুর ঘণ্টা"></select>
+            <span class="colon">:</span>
+            <select id="startMin" aria-label="শুরুর মিনিট"></select>
+          </div>
+        </div>
+        <div class="field">
+          <span>শেষ <span class="en">End (24h)</span></span>
+          <div class="time-selects">
+            <select id="endHour" aria-label="শেষের ঘণ্টা"></select>
+            <span class="colon">:</span>
+            <select id="endMin" aria-label="শেষের মিনিট"></select>
+          </div>
+        </div>
+      </div>
+      <label class="field">
+        <span>বিরতি (মিনিট) <span class="en">Break minutes</span></span>
+        <input type="number" id="shiftBreak" min="0" max="720" step="1" value="0" inputmode="numeric">
+      </label>
+      <p class="preview" id="shiftPreview">মোট: 0 ঘণ্টা 0 মিনিট (0.00 h)</p>
+      <p class="hint">শেষের সময় শুরুর চেয়ে আগে হলে পরের দিন ধরা হবে (রাত পেরোনো শিফট)।</p>
+      <div class="modal-actions">
+        <button type="button" id="deleteShiftBtn" class="btn btn-danger" hidden>মুছো <span class="en">Delete</span></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-outline" data-close>বাতিল <span class="en">Cancel</span></button>
+        <button type="submit" class="btn btn-primary">সেভ করো <span class="en">Save</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Job modal -->
+<div class="modal-backdrop" id="jobModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle">
+    <div class="modal-head">
+      <h3 id="jobModalTitle">জব <span class="en">Job</span></h3>
+      <button class="icon-btn modal-close" type="button" data-close aria-label="বন্ধ">✕</button>
+    </div>
+    <form id="jobForm">
+      <label class="field">
+        <span>জবের নাম <span class="en">Job name</span></span>
+        <input type="text" id="jobName" maxlength="40" placeholder="যেমন: রামেন দোকান" required>
+      </label>
+      <div class="field">
+        <span>রং <span class="en">Color</span></span>
+        <div class="color-row" id="jobColors"></div>
+      </div>
+      <p class="hint" id="jobDeleteHint"></p>
+      <div class="modal-actions">
+        <button type="button" id="deleteJobBtn" class="btn btn-danger" hidden>জব মুছো <span class="en">Delete job</span></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-outline" data-close>বাতিল <span class="en">Cancel</span></button>
+        <button type="submit" class="btn btn-primary">সেভ করো <span class="en">Save</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Vacation modal -->
+<div class="modal-backdrop" id="vacationModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vacationModalTitle">
+    <div class="modal-head">
+      <h3 id="vacationModalTitle">বন্ধের সময় <span class="en">Vacation</span></h3>
+      <button class="icon-btn modal-close" type="button" data-close aria-label="বন্ধ">✕</button>
+    </div>
+    <form id="vacationForm">
+      <label class="field">
+        <span>বন্ধ শুরু <span class="en">From</span></span>
+        <input type="date" id="vacationStart" required>
+      </label>
+      <label class="field">
+        <span>বন্ধ শেষ <span class="en">To</span></span>
+        <input type="date" id="vacationEnd" required>
+      </label>
+      <p class="hint">এই সময়ে সপ্তাহের সীমা হবে <strong id="vacationLimitHint">40</strong> ঘণ্টা। বন্ধ মাস পেরিয়েও হতে পারে।</p>
+      <div class="modal-actions">
+        <button type="button" id="deleteVacationBtn" class="btn btn-danger" hidden>মুছো <span class="en">Delete</span></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-outline" data-close>বাতিল <span class="en">Cancel</span></button>
+        <button type="submit" class="btn btn-primary">সেভ করো <span class="en">Save</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h3 id="settingsTitle">সেটিংস <span class="en">Settings</span></h3>
+      <button class="icon-btn modal-close" type="button" data-close aria-label="বন্ধ">✕</button>
+    </div>
+    <form id="settingsForm">
+      <label class="field">
+        <span>সাধারণ সময়ে সপ্তাহের সীমা (ঘণ্টা) <span class="en">Normal weekly limit</span></span>
+        <input type="number" id="normalLimit" min="1" max="100" step="0.5" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>বন্ধের সময়ে সপ্তাহের সীমা (ঘণ্টা) <span class="en">Vacation weekly limit</span></span>
+        <input type="number" id="vacationLimit" min="1" max="120" step="0.5" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>মাসের লক্ষ্য (ঘণ্টা) <span class="en">Monthly target</span></span>
+        <input type="number" id="monthlyTarget" min="0" max="400" step="1" inputmode="numeric">
+      </label>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-outline" data-close>বাতিল <span class="en">Cancel</span></button>
+        <button type="submit" class="btn btn-primary">সেভ করো <span class="en">Save</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Help / About modal -->
+<div class="modal-backdrop" id="helpModal" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head">
+      <h3 id="helpTitle">সাহায্য ও অ্যাপ সম্পর্কে <span class="en">Help &amp; About</span></h3>
+      <button class="icon-btn modal-close" type="button" data-close aria-label="বন্ধ">✕</button>
+    </div>
+    <div class="help-body">
+      <p><strong>বাইতো সময় হিসাব</strong> — Creator by Hafiz</p>
+      <p>জাপানে বাইতো করা ছাত্রদের জন্য। মাসের সব শিফট বসালে নিজে নিজেই হিসাব হবে: কোন দিন কত ঘণ্টা, মাসে মোট কত, আর সপ্তাহের সীমা পেরিয়ে গেলে <strong>OVER</strong> সতর্কবার্তা।</p>
+      <h4>নিয়ম <span class="en">Rules</span></h4>
+      <ul>
+        <li>সাধারণ সময়ে: সপ্তাহে সর্বোচ্চ <strong>28 ঘণ্টা</strong></li>
+        <li>স্কুল বন্ধের সময়ে: সপ্তাহে সর্বোচ্চ <strong>40 ঘণ্টা</strong></li>
+        <li>দুইটা বা বেশি জব থাকলে সব জবের ঘণ্টা <strong>মিলিয়ে</strong> হিসাব হয়</li>
+        <li>রাত ১টায় শেষ হওয়া শিফটও ঠিকমতো হিসাব হয়</li>
+      </ul>
+      <h4>ফোনে ইনস্টল <span class="en">Install on phone</span></h4>
+      <p><strong>Android:</strong> লিংকটা Chrome-এ খুলো → উপরের "অ্যাপ ইনস্টল করো" বোতামে চাপ দাও। বোতাম না এলে Chrome-এর মেনু (⋮) → "Install app / অ্যাপ ইনস্টল করুন"।</p>
+      <p><strong>iPhone:</strong> লিংকটা Safari-তে খুলো → নিচের <strong>Share</strong> বোতাম → <strong>Add to Home Screen</strong> → <strong>Add</strong>। হোম স্ক্রিনে অ্যাপের আইকন বসে যাবে।</p>
+      <p>Play Store বা App Store লাগবে না। ইনস্টলের পর ইন্টারনেট ছাড়াও চলবে।</p>
+      <h4>তোমার ডেটা <span class="en">Your data</span></h4>
+      <p>সব হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই সেভ থাকে। অন্য কেউ দেখতে পারে না। ফোন বদলালে বা ব্রাউজারের ডেটা মুছলে হিসাবও মুছে যাবে, তাই মাঝে মাঝে স্ক্রিনশট রেখে দিও।</p>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" data-close>বুঝেছি <span class="en">OK</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
