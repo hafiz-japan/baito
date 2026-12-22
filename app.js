@@ -6,6 +6,8 @@
 var STORAGE_KEY = 'baito-hisab-v1';
 var LANG_KEY = 'baito-lang-v1';
 var ZOOM_KEY = 'baito-zoom-v1';
+var BACKUP_APP_ID = 'baito-hisab';
+var BACKUP_VERSION = 1;
 var ZOOM_MIN = 0.25;
 var ZOOM_MAX = 1.6;
 var JOB_COLORS = ['#0b7a5c', '#1f6feb', '#d97706', '#c0392b', '#7c3aed', '#db2777', '#0891b2', '#65a30d'];
@@ -53,6 +55,13 @@ var I18N = {
     fit: 'ফিট',
     addShift: 'শিফট যোগ করো',
     savePdf: 'PDF সেভ করো',
+    backupSave: 'ব্যাকআপ সেভ করো',
+    backupRestore: 'ব্যাকআপ ফিরিয়ে আনো',
+    backupHint: 'ব্যাকআপ ফাইলটা Google Drive বা নিরাপদ জায়গায় রেখে দাও। ফোন বদলালে নতুন ফোনে "ব্যাকআপ ফিরিয়ে আনো" দিয়ে ওই ফাইলটা বেছে দিলেই সব হিসাব ফিরে আসবে।',
+    backupSaved: 'ব্যাকআপ ফাইল সেভ হয়েছে ✓ নিরাপদ জায়গায় রেখে দাও',
+    backupRestored: 'ব্যাকআপ ফিরিয়ে আনা হয়েছে ✓ সব হিসাব ফিরে এসেছে',
+    backupInvalid: 'এই ফাইলটা ঠিক ব্যাকআপ ফাইল না — তোমার বর্তমান হিসাব বদলায়নি',
+    confirmRestoreBackup: 'এই ব্যাকআপটা ফিরিয়ে আনবে? এতে {n}টি শিফট আছে। তোমার বর্তমান সব হিসাব মুছে ব্যাকআপের হিসাব বসবে।',
     pdfHint: 'প্রিন্টের স্ক্রিনে Destination/গন্তব্য হিসেবে "Save as PDF" বেছে নাও',
     pdfAllSafe: 'এই মাসে সব দিন সীমার ভেতরে — SAFE',
     pdfOverDays: 'এই মাসে {n} দিন সীমা পেরিয়েছে — OVER',
@@ -146,12 +155,14 @@ var I18N = {
       '<li>৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে — ডিসেম্বরের শেষ সপ্তাহ আর জানুয়ারির প্রথম দিনগুলো একসাথে হিসাব হয়, তাই দুই শিট মিলিয়ে OVER হলেও ধরা পড়বে</li></ul>' +
       '<h4>মাসের শিট</h4><p>প্রতিটা মাস আলাদা শিট — টেবিলের উপরের ট্যাবে চাপ দিয়ে ডিসেম্বর, জানুয়ারি এভাবে মাস বদলাও। শিফট যোগ করার সময় শুধু তারিখটা বেছে নিলেই হবে, মাসটা ওই শিটেরই থাকবে।</p>' +
       '<h4>মাসের PDF সেভ</h4><p>যে মাসের শিট খোলা আছে, টেবিলের উপরের <strong>PDF সেভ করো</strong> বোতামে চাপ দিলে ওই মাসের পুরো হিসাব PDF ফাইল হিসেবে সেভ করা যাবে। প্রিন্টের স্ক্রিন এলে Destination/গন্তব্য হিসেবে <strong>Save as PDF</strong> বেছে নাও।</p>' +
+      '<h4>ব্যাকআপ সেভ ও ফিরিয়ে আনা</h4><p>নিচের <strong>ব্যাকআপ সেভ করো</strong> বোতামে চাপ দিলে তোমার সব হিসাব (শিফট, জব, বন্ধের তারিখ, সেটিংস) একটা ছোট ফাইল হয়ে সেভ হবে। ফাইলটা Google Drive বা অন্য নিরাপদ জায়গায় রেখে দাও। ফোন বদলালে বা ব্রাউজারের ডেটা মুছে গেলে, নতুন ফোনে <strong>ব্যাকআপ ফিরিয়ে আনো</strong> বোতামে চাপ দিয়ে ওই ফাইলটা বেছে দিলেই সব হিসাব ফিরে আসবে। মনে রেখো: <strong>PDF হলো দেখার/দেখানোর জন্য, আর ব্যাকআপ ফাইল হলো হিসাব ফিরিয়ে আনার জন্য।</strong></p>' +
       '<h4>ফোনে ইনস্টল</h4>' +
       '<p><strong>Android:</strong> লিংকটা Chrome-এ খুলো → উপরের "অ্যাপ ইনস্টল করো" বোতামে চাপ দাও। বোতাম না এলে Chrome-এর মেনু (⋮) → "Install app / অ্যাপ ইনস্টল করুন"।</p>' +
       '<p><strong>iPhone:</strong> লিংকটা Safari-তে খুলো → নিচের <strong>Share</strong> বোতাম → <strong>Add to Home Screen</strong> → <strong>Add</strong>। হোম স্ক্রিনে অ্যাপের আইকন বসে যাবে।</p>' +
       '<p>Play Store বা App Store লাগবে না। ইনস্টলের পর ইন্টারনেট ছাড়াও চলবে।</p>' +
       '<h4>তোমার ডেটা</h4>' +
-      '<p>সব হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই সেভ থাকে। অন্য কেউ দেখতে পারে না। ফোন বদলালে বা ব্রাউজারের ডেটা মুছলে হিসাবও মুছে যাবে, তাই মাঝে মাঝে স্ক্রিনশট রেখে দিও।</p>'
+      '<p>সব হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই সেভ থাকে। অন্য কেউ দেখতে পারে না। ফোন বদলালে বা ব্রাউজারের ডেটা মুছলে হিসাবও মুছে যাবে, তাই মাঝে মাঝে ব্যাকআপ সেভ করে রেখে দিও।</p>' +
+      '<p>শুধু কয়জন অ্যাপটা খুললো, সেই সংখ্যাটা বেনামে গোনা হয় — কারো নাম, অ্যাকাউন্ট বা শিফটের হিসাব কোথাও পাঠানো হয় না। তোমার শিফট শুধু তোমার ডিভাইসেই থাকে।</p>'
   },
   en: {
     appTitle: 'Baito Hours Calculator',
@@ -193,6 +204,13 @@ var I18N = {
     fit: 'Fit',
     addShift: 'Add shift',
     savePdf: 'Save PDF',
+    backupSave: 'Save backup',
+    backupRestore: 'Restore backup',
+    backupHint: 'Keep the backup file somewhere safe, like Google Drive. On a new phone, tap "Restore backup" and choose that file to bring all your records back.',
+    backupSaved: 'Backup file saved ✓ Keep it somewhere safe',
+    backupRestored: 'Backup restored ✓ All your records are back',
+    backupInvalid: 'That is not a valid backup file — your current records were not changed',
+    confirmRestoreBackup: 'Restore this backup? It contains {n} shifts. Your current records will be replaced by the backup.',
     pdfHint: 'In the print screen, choose "Save as PDF" as the destination',
     pdfAllSafe: 'Every day this month is within the limit — SAFE',
     pdfOverDays: '{n} day(s) this month went over the limit — OVER',
@@ -286,12 +304,14 @@ var I18N = {
       '<li>The 7-day total stays connected across months and years — the last week of December and the first days of January are counted together, so an OVER across two sheets is still caught</li></ul>' +
       '<h4>Month sheets</h4><p>Each month is its own sheet — tap the tabs above the table to switch between December, January, and so on. When adding a shift, just pick the day; the month stays as that sheet.</p>' +
       '<h4>Save the month as PDF</h4><p>Tap the <strong>Save PDF</strong> button above the table to save the open month sheet as a PDF file. When the print screen appears, choose <strong>Save as PDF</strong> as the destination.</p>' +
+      '<h4>Backup save &amp; restore</h4><p>Tap <strong>Save backup</strong> below to save all your records (shifts, jobs, vacations, settings) as one small file. Keep that file somewhere safe, like Google Drive. If you change phones or your browser data is cleared, tap <strong>Restore backup</strong> on the new phone and choose that file — all your records come back. Remember: <strong>the PDF is for viewing/showing, the backup file is for restoring.</strong></p>' +
       '<h4>Install on your phone</h4>' +
       '<p><strong>Android:</strong> open the link in Chrome → tap the "Install app" button at the top. If no button appears, use the Chrome menu (⋮) → "Install app".</p>' +
       '<p><strong>iPhone:</strong> open the link in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>. The app icon appears on your home screen.</p>' +
       '<p>No Play Store or App Store needed. After installing, it works offline too.</p>' +
       '<h4>Your data</h4>' +
-      '<p>All records are saved only on your own phone/browser. Nobody else can see them. If you change phones or clear browser data, the records are erased too, so keep a screenshot now and then.</p>'
+      '<p>All records are saved only on your own phone/browser. Nobody else can see them. If you change phones or clear browser data, the records are erased too, so save a backup now and then.</p>' +
+      '<p>Only how many people opened the app is counted, anonymously — no name, account, or shift data is sent anywhere. Your shifts stay on your device.</p>'
   },
   ja: {
     appTitle: 'バイト時間計算',
@@ -333,6 +353,13 @@ var I18N = {
     fit: 'フィット',
     addShift: 'シフト追加',
     savePdf: 'PDF保存',
+    backupSave: 'バックアップ保存',
+    backupRestore: 'バックアップ復元',
+    backupHint: 'バックアップファイルはGoogle Driveなど安全な場所に保存してください。新しいスマホでは「バックアップ復元」でそのファイルを選ぶと、すべての記録が戻ります。',
+    backupSaved: 'バックアップファイルを保存しました ✓ 安全な場所に保管してください',
+    backupRestored: 'バックアップを復元しました ✓ すべての記録が戻りました',
+    backupInvalid: '正しいバックアップファイルではありません。現在の記録は変更されていません',
+    confirmRestoreBackup: 'このバックアップを復元しますか？シフトが{n}件入っています。現在の記録はバックアップの内容に置き換わります。',
     pdfHint: '印刷画面で送信先に「PDFに保存」を選んでください',
     pdfAllSafe: '今月はすべての日が上限以内です — SAFE',
     pdfOverDays: '今月は{n}日、上限を超えています — OVER',
@@ -426,12 +453,14 @@ var I18N = {
       '<li>7日間合計は月や年をまたいでもつながっています。12月の最後の週と1月初めの日は一緒に計算されるので、2つのシートにまたがってOVERになっても分かります</li></ul>' +
       '<h4>月別シート</h4><p>月ごとにシートが分かれています。表の上のタブをタップして12月、1月など月を切り替えてください。シフトを追加するときは日だけ選べば大丈夫です。月はそのシートのままです。</p>' +
       '<h4>月シートをPDF保存</h4><p>表の上の<strong>PDF保存</strong>ボタンをタップすると、開いている月のシートをPDFファイルとして保存できます。印刷画面で送信先に<strong>「PDFに保存」</strong>を選んでください。</p>' +
+      '<h4>バックアップ保存と復元</h4><p>下の<strong>バックアップ保存</strong>ボタンをタップすると、すべての記録（シフト・仕事・休暇期間・設定）が1つの小さなファイルとして保存されます。そのファイルはGoogle Driveなど安全な場所に保管してください。機種変更やブラウザのデータ削除のあとは、新しいスマホで<strong>バックアップ復元</strong>をタップしてそのファイルを選ぶと、すべての記録が戻ります。<strong>PDFは見る・見せるため、バックアップファイルは記録を戻すため</strong>です。</p>' +
       '<h4>スマホにインストール</h4>' +
       '<p><strong>Android：</strong>リンクをChromeで開く → 上の「アプリをインストール」ボタンをタップ。ボタンが出ない場合はChromeメニュー（⋮）→「アプリをインストール」。</p>' +
       '<p><strong>iPhone：</strong>リンクをSafariで開く → <strong>共有</strong>ボタン → <strong>ホーム画面に追加</strong> → <strong>追加</strong>。ホーム画面にアイコンが表示されます。</p>' +
       '<p>Play StoreやApp Storeは不要です。インストール後はオフラインでも使えます。</p>' +
       '<h4>あなたのデータ</h4>' +
-      '<p>記録は自分のスマホ／ブラウザにだけ保存されます。他の人は見ることができません。機種変更やブラウザのデータ削除で記録も消えるので、ときどきスクリーンショットを残しておきましょう。</p>'
+      '<p>記録は自分のスマホ／ブラウザにだけ保存されます。他の人は見ることができません。機種変更やブラウザのデータ削除で記録も消えるので、ときどきバックアップを保存しておきましょう。</p>' +
+      '<p>アプリを開いた人数だけを匿名で数えています。名前・アカウント・シフトの記録がどこかに送られることはありません。シフトは自分の端末の中だけにあります。</p>'
   }
 };
 
@@ -532,6 +561,134 @@ function isOver(dateStr, state) {
   return rolling7Minutes(dateStr, state.shifts) > limitForDate(dateStr, state) * 60;
 }
 
+/* ---------- Backup export / import (pure, unit-testable) ---------- */
+
+function isValidDateStr(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var d = parseDate(s);
+  return toDateStr(d) === s; // rejects e.g. 2026-02-31 rolling into March
+}
+
+function isValidTimeStr(s, maxHour) {
+  if (typeof s !== 'string') return false;
+  var m = /^(\d{1,2}):(\d{2})$/.exec(s);
+  if (!m) return false;
+  var h = parseInt(m[1], 10);
+  var min = parseInt(m[2], 10);
+  return h >= 0 && h <= maxHour && min >= 0 && min <= 59;
+}
+
+function cloneJson(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+/* Build the backup file object. Contains everything needed to restore
+   on a new phone/browser: shifts, jobs, vacations, weekly limits,
+   plus language and zoom when provided. */
+function createBackup(state, options) {
+  options = options || {};
+  return {
+    app: BACKUP_APP_ID,
+    backupVersion: BACKUP_VERSION,
+    exportedAt: options.exportedAt || new Date().toISOString(),
+    data: {
+      jobs: cloneJson(state.jobs || []),
+      shifts: cloneJson(state.shifts || []),
+      vacations: cloneJson(state.vacations || []),
+      settings: {
+        normalLimit: state.settings ? state.settings.normalLimit : 28,
+        vacationLimit: state.settings ? state.settings.vacationLimit : 40
+      },
+      installDismissed: !!state.installDismissed
+    },
+    preferences: {
+      language: options.language || null,
+      zoom: typeof options.zoom === 'number' ? options.zoom : null
+    }
+  };
+}
+
+/* Validate a parsed backup object. Returns a normalized
+   { state, language, zoom, exportedAt } or null if the file is not a
+   sane backup for this app — callers must leave current data untouched
+   on null. Extra/legacy fields (e.g. an old monthlyTarget) are ignored. */
+function validateBackup(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  if (obj.app !== BACKUP_APP_ID) return null;
+  if (typeof obj.backupVersion !== 'number' || obj.backupVersion < 1 ||
+      obj.backupVersion > BACKUP_VERSION) return null;
+  var data = obj.data;
+  if (!data || typeof data !== 'object') return null;
+  if (!Array.isArray(data.jobs) || !data.jobs.length) return null;
+  if (!Array.isArray(data.shifts) || !Array.isArray(data.vacations)) return null;
+
+  var jobIds = {};
+  var jobs = [];
+  for (var i = 0; i < data.jobs.length; i++) {
+    var j = data.jobs[i];
+    if (!j || typeof j.id !== 'string' || !j.id || jobIds[j.id]) return null;
+    if (typeof j.name !== 'string' || !j.name.trim() || j.name.length > 100) return null;
+    if (typeof j.color !== 'string' || !/^#[0-9a-fA-F]{3,8}$/.test(j.color)) return null;
+    jobIds[j.id] = true;
+    jobs.push({ id: j.id, name: j.name, color: j.color });
+  }
+
+  var shiftIds = {};
+  var shifts = [];
+  for (var k = 0; k < data.shifts.length; k++) {
+    var s = data.shifts[k];
+    if (!s || typeof s.id !== 'string' || !s.id || shiftIds[s.id]) return null;
+    if (!isValidDateStr(s.date)) return null;
+    if (!jobIds[s.jobId]) return null;
+    if (!isValidTimeStr(s.start, 23) || !isValidTimeStr(s.end, 32)) return null;
+    var breakMin = Number(s.breakMin);
+    if (!isFinite(breakMin) || breakMin < 0 || breakMin > 24 * 60) return null;
+    shiftIds[s.id] = true;
+    shifts.push({
+      id: s.id, date: s.date, jobId: s.jobId,
+      start: s.start, end: s.end, breakMin: Math.round(breakMin)
+    });
+  }
+
+  var vacIds = {};
+  var vacations = [];
+  for (var v = 0; v < data.vacations.length; v++) {
+    var vac = data.vacations[v];
+    if (!vac || typeof vac.id !== 'string' || !vac.id || vacIds[vac.id]) return null;
+    if (!isValidDateStr(vac.start) || !isValidDateStr(vac.end) || vac.end < vac.start) return null;
+    vacIds[vac.id] = true;
+    vacations.push({ id: vac.id, start: vac.start, end: vac.end });
+  }
+
+  var savedSettings = data.settings || {};
+  var validLimit = function (val, fallback) {
+    val = parseFloat(val);
+    return isFinite(val) && val > 0 && val <= 168 ? val : fallback;
+  };
+
+  var prefs = (obj.preferences && typeof obj.preferences === 'object') ? obj.preferences : {};
+  var language = I18N[prefs.language] ? prefs.language : null;
+  var zoomPref = parseFloat(prefs.zoom);
+  var zoom = (isFinite(zoomPref) && zoomPref >= ZOOM_MIN && zoomPref <= ZOOM_MAX)
+    ? zoomPref : null;
+
+  return {
+    state: {
+      jobs: jobs,
+      shifts: shifts,
+      vacations: vacations,
+      settings: {
+        normalLimit: validLimit(savedSettings.normalLimit, 28),
+        vacationLimit: validLimit(savedSettings.vacationLimit, 40)
+      },
+      installDismissed: !!data.installDismissed
+    },
+    language: language,
+    zoom: zoom,
+    exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : null
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     shiftMinutes: shiftMinutes,
@@ -542,6 +699,10 @@ if (typeof module !== 'undefined' && module.exports) {
     limitForDate: limitForDate,
     rolling7Minutes: rolling7Minutes,
     isOver: isOver,
+    createBackup: createBackup,
+    validateBackup: validateBackup,
+    BACKUP_APP_ID: BACKUP_APP_ID,
+    BACKUP_VERSION: BACKUP_VERSION,
     t: t,
     setLanguage: setLanguage,
     I18N: I18N
@@ -1238,6 +1399,61 @@ if (typeof document !== 'undefined') {
       toast(t('allDeleted'));
     });
 
+    /* ----- Backup save / restore ----- */
+
+    $('backupSaveBtn').addEventListener('click', function () {
+      var backup = createBackup(state, { language: currentLang, zoom: zoom });
+      var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'baito-backup-' + toDateStr(new Date()) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast(t('backupSaved'));
+    });
+
+    $('backupRestoreBtn').addEventListener('click', function () {
+      $('backupFileInput').click();
+    });
+
+    $('backupFileInput').addEventListener('change', function () {
+      var input = $('backupFileInput');
+      var file = input.files && input.files[0];
+      input.value = ''; // allow picking the same file again later
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed = null;
+        try { parsed = JSON.parse(String(reader.result)); } catch (e) { parsed = null; }
+        var restored = parsed ? validateBackup(parsed) : null;
+        if (!restored) {
+          toast(t('backupInvalid')); // current data untouched
+          return;
+        }
+        if (!confirm(t('confirmRestoreBackup', { n: restored.state.shifts.length }))) return;
+        state = restored.state;
+        save();
+        if (restored.language) {
+          setLanguage(restored.language);
+          try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) { /* ignore */ }
+        }
+        if (restored.zoom) {
+          zoom = restored.zoom;
+          hasSavedZoom = true;
+          applyZoom(true);
+        }
+        applyLanguage();
+        render();
+        refreshInstallUI();
+        toast(t('backupRestored'));
+      };
+      reader.onerror = function () { toast(t('backupInvalid')); };
+      reader.readAsText(file);
+    });
+
     /* ----- Month navigation & zoom ----- */
 
     $('prevMonthBtn').addEventListener('click', function () {
@@ -1419,6 +1635,12 @@ if (typeof document !== 'undefined') {
       refreshInstallUI();
     });
     window.addEventListener('appinstalled', function () {
+      /* Anonymous install count only; safe if counting is blocked/offline. */
+      try {
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: 'app-installed', title: 'App installed', event: true });
+        }
+      } catch (e) { /* counting must never break the app */ }
       deferredInstallPrompt = null;
       isStandalone = true;
       refreshInstallUI();

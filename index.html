@@ -14,6 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="বাইতো হিসাব">
 <link rel="stylesheet" href="styles.css">
+<!-- Anonymous visit counting (GoatCounter): counts how many opened the app only.
+     No name, account, or shift data is ever sent. Async: app works offline/blocked. -->
+<script data-goatcounter="https://hafizbaito.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -38,7 +41,7 @@
       <button type="button" class="lang-btn" data-lang="en">English</button>
       <button type="button" class="lang-btn" data-lang="ja">日本語</button>
     </div>
-    <button id="installBtn" class="btn btn-light btn-sm" type="button" hidden>📲 <span data-i18n="installApp">অ্যাপ ইনস্টল করো</span></button>
+    <button id="installBtn" class="btn btn-light btn-sm" type="button" data-goatcounter-click="install-click" data-goatcounter-title="Install button" hidden>📲 <span data-i18n="installApp">অ্যাপ ইনস্টল করো</span></button>
     <button id="helpBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="help">সাহায্য</button>
   </div>
 </header>
@@ -48,7 +51,7 @@
     <strong data-i18n="installBannerTitle">ফোনে অ্যাপের মতো ব্যবহার করো</strong>
     <span id="installBannerHint"></span>
   </div>
-  <button id="installBannerBtn" class="btn btn-primary btn-sm" type="button" data-i18n="install">ইনস্টল</button>
+  <button id="installBannerBtn" class="btn btn-primary btn-sm" type="button" data-goatcounter-click="install-click" data-goatcounter-title="Install button" data-i18n="install">ইনস্টল</button>
   <button id="installBannerClose" class="icon-btn" type="button" data-i18n-aria="close" aria-label="বন্ধ করো">✕</button>
 </div>
 
@@ -144,9 +147,13 @@
     <div id="vacationList" class="vacation-list"></div>
     <p class="hint" data-i18n="vacationHint">বন্ধের সময়ে সপ্তাহে 40 ঘণ্টা পর্যন্ত কাজ করা যায়, সাধারণ সময়ে 28 ঘণ্টা।</p>
     <div class="settings-row">
+      <button id="backupSaveBtn" class="btn btn-outline btn-sm" type="button">💾 <span data-i18n="backupSave">ব্যাকআপ সেভ করো</span></button>
+      <button id="backupRestoreBtn" class="btn btn-outline btn-sm" type="button">📂 <span data-i18n="backupRestore">ব্যাকআপ ফিরিয়ে আনো</span></button>
+      <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
       <button id="settingsBtn" class="btn btn-outline btn-sm" type="button">⚙️ <span data-i18n="settings">সেটিংস</span></button>
       <button id="deleteAllBtn" class="btn btn-danger-outline btn-sm" type="button" data-i18n="deleteAll">সব ডেটা মুছো</button>
     </div>
+    <p class="hint" data-i18n="backupHint">ব্যাকআপ ফাইলটা Google Drive বা নিরাপদ জায়গায় রেখে দাও। ফোন বদলালে নতুন ফোনে "ব্যাকআপ ফিরিয়ে আনো" দিয়ে ওই ফাইলটা বেছে দিলেই সব হিসাব ফিরে আসবে।</p>
   </section>
 
   <footer class="app-footer">
