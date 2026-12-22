@@ -62,7 +62,9 @@ var I18N = {
     backupRestored: 'ব্যাকআপ ফিরিয়ে আনা হয়েছে ✓ সব হিসাব ফিরে এসেছে',
     backupInvalid: 'এই ফাইলটা ঠিক ব্যাকআপ ফাইল না — তোমার বর্তমান হিসাব বদলায়নি',
     confirmRestoreBackup: 'এই ব্যাকআপটা ফিরিয়ে আনবে? এতে {n}টি শিফট আছে। তোমার বর্তমান সব হিসাব মুছে ব্যাকআপের হিসাব বসবে।',
-    pdfHint: 'প্রিন্টের স্ক্রিনে Destination/গন্তব্য হিসেবে "Save as PDF" বেছে নাও',
+    pdfHintIOS: 'Share স্ক্রিনে "Save to Files" বেছে নিলেই PDF সেভ হবে',
+    pdfDownloading: 'PDF ডাউনলোড হচ্ছে…',
+    pdfError: 'PDF তৈরি করা যায়নি — আবার চেষ্টা করো',
     pdfAllSafe: 'এই মাসে সব দিন সীমার ভেতরে — SAFE',
     pdfOverDays: 'এই মাসে {n} দিন সীমা পেরিয়েছে — OVER',
     editShift: 'শিফট বদলাও',
@@ -154,7 +156,7 @@ var I18N = {
       '<li>রাত ১টায় শেষ হওয়া শিফটও ঠিকমতো হিসাব হয়</li>' +
       '<li>৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে — ডিসেম্বরের শেষ সপ্তাহ আর জানুয়ারির প্রথম দিনগুলো একসাথে হিসাব হয়, তাই দুই শিট মিলিয়ে OVER হলেও ধরা পড়বে</li></ul>' +
       '<h4>মাসের শিট</h4><p>প্রতিটা মাস আলাদা শিট — টেবিলের উপরের ট্যাবে চাপ দিয়ে ডিসেম্বর, জানুয়ারি এভাবে মাস বদলাও। শিফট যোগ করার সময় শুধু তারিখটা বেছে নিলেই হবে, মাসটা ওই শিটেরই থাকবে।</p>' +
-      '<h4>মাসের PDF সেভ</h4><p>যে মাসের শিট খোলা আছে, টেবিলের উপরের <strong>PDF সেভ করো</strong> বোতামে চাপ দিলে ওই মাসের পুরো হিসাব PDF ফাইল হিসেবে সেভ করা যাবে। প্রিন্টের স্ক্রিন এলে Destination/গন্তব্য হিসেবে <strong>Save as PDF</strong> বেছে নাও।</p>' +
+      '<h4>মাসের PDF সেভ</h4><p>যে মাসের শিট খোলা আছে, টেবিলের উপরের <strong>PDF সেভ করো</strong> বোতামে চাপ দিলে ওই মাসের পুরো হিসাব PDF ফাইল হিসেবে সেভ করা যাবে। iPhone-এ Share স্ক্রিন আসবে, সেখানে <strong>Save to Files</strong> বেছে নাও। Android/ল্যাপটপে PDF ফাইলটা সরাসরি ডাউনলোড হয়ে যাবে।</p>' +
       '<h4>ব্যাকআপ সেভ ও ফিরিয়ে আনা</h4><p>নিচের <strong>ব্যাকআপ সেভ করো</strong> বোতামে চাপ দিলে তোমার সব হিসাব (শিফট, জব, বন্ধের তারিখ, সেটিংস) একটা ছোট ফাইল হয়ে সেভ হবে। ফাইলটা Google Drive বা অন্য নিরাপদ জায়গায় রেখে দাও। ফোন বদলালে বা ব্রাউজারের ডেটা মুছে গেলে, নতুন ফোনে <strong>ব্যাকআপ ফিরিয়ে আনো</strong> বোতামে চাপ দিয়ে ওই ফাইলটা বেছে দিলেই সব হিসাব ফিরে আসবে। মনে রেখো: <strong>PDF হলো দেখার/দেখানোর জন্য, আর ব্যাকআপ ফাইল হলো হিসাব ফিরিয়ে আনার জন্য।</strong></p>' +
       '<h4>ফোনে ইনস্টল</h4>' +
       '<p><strong>Android:</strong> লিংকটা Chrome-এ খুলো → উপরের "অ্যাপ ইনস্টল করো" বোতামে চাপ দাও। বোতাম না এলে Chrome-এর মেনু (⋮) → "Install app / অ্যাপ ইনস্টল করুন"।</p>' +
@@ -211,7 +213,9 @@ var I18N = {
     backupRestored: 'Backup restored ✓ All your records are back',
     backupInvalid: 'That is not a valid backup file — your current records were not changed',
     confirmRestoreBackup: 'Restore this backup? It contains {n} shifts. Your current records will be replaced by the backup.',
-    pdfHint: 'In the print screen, choose "Save as PDF" as the destination',
+    pdfHintIOS: 'In the share screen, choose "Save to Files" to save the PDF',
+    pdfDownloading: 'Downloading PDF…',
+    pdfError: 'Could not create the PDF — please try again',
     pdfAllSafe: 'Every day this month is within the limit — SAFE',
     pdfOverDays: '{n} day(s) this month went over the limit — OVER',
     editShift: 'Edit shift',
@@ -303,7 +307,7 @@ var I18N = {
       '<li>Shifts ending at 1 a.m. are calculated correctly</li>' +
       '<li>The 7-day total stays connected across months and years — the last week of December and the first days of January are counted together, so an OVER across two sheets is still caught</li></ul>' +
       '<h4>Month sheets</h4><p>Each month is its own sheet — tap the tabs above the table to switch between December, January, and so on. When adding a shift, just pick the day; the month stays as that sheet.</p>' +
-      '<h4>Save the month as PDF</h4><p>Tap the <strong>Save PDF</strong> button above the table to save the open month sheet as a PDF file. When the print screen appears, choose <strong>Save as PDF</strong> as the destination.</p>' +
+      '<h4>Save the month as PDF</h4><p>Tap the <strong>Save PDF</strong> button above the table to save the open month sheet as a PDF file. On iPhone a share screen appears — choose <strong>Save to Files</strong>. On Android/laptop the PDF file downloads directly.</p>' +
       '<h4>Backup save &amp; restore</h4><p>Tap <strong>Save backup</strong> below to save all your records (shifts, jobs, vacations, settings) as one small file. Keep that file somewhere safe, like Google Drive. If you change phones or your browser data is cleared, tap <strong>Restore backup</strong> on the new phone and choose that file — all your records come back. Remember: <strong>the PDF is for viewing/showing, the backup file is for restoring.</strong></p>' +
       '<h4>Install on your phone</h4>' +
       '<p><strong>Android:</strong> open the link in Chrome → tap the "Install app" button at the top. If no button appears, use the Chrome menu (⋮) → "Install app".</p>' +
@@ -360,7 +364,9 @@ var I18N = {
     backupRestored: 'バックアップを復元しました ✓ すべての記録が戻りました',
     backupInvalid: '正しいバックアップファイルではありません。現在の記録は変更されていません',
     confirmRestoreBackup: 'このバックアップを復元しますか？シフトが{n}件入っています。現在の記録はバックアップの内容に置き換わります。',
-    pdfHint: '印刷画面で送信先に「PDFに保存」を選んでください',
+    pdfHintIOS: '共有画面で「ファイルに保存」を選ぶとPDFが保存されます',
+    pdfDownloading: 'PDFをダウンロードしています…',
+    pdfError: 'PDFを作成できませんでした。もう一度お試しください',
     pdfAllSafe: '今月はすべての日が上限以内です — SAFE',
     pdfOverDays: '今月は{n}日、上限を超えています — OVER',
     editShift: 'シフトを編集',
@@ -452,7 +458,7 @@ var I18N = {
       '<li>深夜1時に終わるシフトも正しく計算できます</li>' +
       '<li>7日間合計は月や年をまたいでもつながっています。12月の最後の週と1月初めの日は一緒に計算されるので、2つのシートにまたがってOVERになっても分かります</li></ul>' +
       '<h4>月別シート</h4><p>月ごとにシートが分かれています。表の上のタブをタップして12月、1月など月を切り替えてください。シフトを追加するときは日だけ選べば大丈夫です。月はそのシートのままです。</p>' +
-      '<h4>月シートをPDF保存</h4><p>表の上の<strong>PDF保存</strong>ボタンをタップすると、開いている月のシートをPDFファイルとして保存できます。印刷画面で送信先に<strong>「PDFに保存」</strong>を選んでください。</p>' +
+      '<h4>月シートをPDF保存</h4><p>表の上の<strong>PDF保存</strong>ボタンをタップすると、開いている月のシートをPDFファイルとして保存できます。iPhoneでは共有画面が開くので<strong>「ファイルに保存」</strong>を選んでください。Android／パソコンではPDFファイルが直接ダウンロードされます。</p>' +
       '<h4>バックアップ保存と復元</h4><p>下の<strong>バックアップ保存</strong>ボタンをタップすると、すべての記録（シフト・仕事・休暇期間・設定）が1つの小さなファイルとして保存されます。そのファイルはGoogle Driveなど安全な場所に保管してください。機種変更やブラウザのデータ削除のあとは、新しいスマホで<strong>バックアップ復元</strong>をタップしてそのファイルを選ぶと、すべての記録が戻ります。<strong>PDFは見る・見せるため、バックアップファイルは記録を戻すため</strong>です。</p>' +
       '<h4>スマホにインストール</h4>' +
       '<p><strong>Android：</strong>リンクをChromeで開く → 上の「アプリをインストール」ボタンをタップ。ボタンが出ない場合はChromeメニュー（⋮）→「アプリをインストール」。</p>' +
@@ -689,6 +695,69 @@ function validateBackup(obj) {
   };
 }
 
+/* ---------- Minimal PDF builder (pure, unit-testable in Node) ----------
+   Wraps JPEG page images (rendered on a canvas with system fonts, so
+   Bengali/Japanese text is correct) into a valid multi-page PDF.
+   No external library, works offline, and — unlike window.print() —
+   works inside an installed iOS PWA. pages: [{ jpeg:Uint8Array,
+   width, height (image px), pageWidth, pageHeight (PDF points) }] */
+function buildPdfFromJpegs(pages) {
+  var chunks = [];
+  var length = 0;
+  function pushBytes(bytes) { chunks.push(bytes); length += bytes.length; }
+  function pushText(str) {
+    var bytes = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xff;
+    pushBytes(bytes);
+  }
+  var offsets = {}; // object number -> byte offset
+  function beginObj(num) { offsets[num] = length; pushText(num + ' 0 obj\n'); }
+
+  pushText('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+
+  // Object layout: 1=Catalog, 2=Pages, then per page i:
+  // 3+3i=Page, 4+3i=Contents, 5+3i=Image.
+  var kids = pages.map(function (_, i) { return (3 + i * 3) + ' 0 R'; }).join(' ');
+  beginObj(1);
+  pushText('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  beginObj(2);
+  pushText('<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>\nendobj\n');
+
+  pages.forEach(function (page, i) {
+    var pageObj = 3 + i * 3;
+    var contentObj = pageObj + 1;
+    var imageObj = pageObj + 2;
+    var content = 'q ' + page.pageWidth + ' 0 0 ' + page.pageHeight + ' 0 0 cm /Im0 Do Q\n';
+    beginObj(pageObj);
+    pushText('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + page.pageWidth + ' ' +
+      page.pageHeight + '] /Resources << /XObject << /Im0 ' + imageObj +
+      ' 0 R >> >> /Contents ' + contentObj + ' 0 R >>\nendobj\n');
+    beginObj(contentObj);
+    pushText('<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream\nendobj\n');
+    beginObj(imageObj);
+    pushText('<< /Type /XObject /Subtype /Image /Width ' + page.width +
+      ' /Height ' + page.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8' +
+      ' /Filter /DCTDecode /Length ' + page.jpeg.length + ' >>\nstream\n');
+    pushBytes(page.jpeg);
+    pushText('\nendstream\nendobj\n');
+  });
+
+  var totalObjs = 2 + pages.length * 3;
+  var xrefPos = length;
+  var xref = 'xref\n0 ' + (totalObjs + 1) + '\n0000000000 65535 f \n';
+  for (var n = 1; n <= totalObjs; n++) {
+    xref += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';
+  }
+  xref += 'trailer\n<< /Size ' + (totalObjs + 1) + ' /Root 1 0 R >>\n' +
+    'startxref\n' + xrefPos + '\n%%EOF\n';
+  pushText(xref);
+
+  var out = new Uint8Array(length);
+  var pos = 0;
+  chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+  return out;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     shiftMinutes: shiftMinutes,
@@ -701,6 +770,7 @@ if (typeof module !== 'undefined' && module.exports) {
     isOver: isOver,
     createBackup: createBackup,
     validateBackup: validateBackup,
+    buildPdfFromJpegs: buildPdfFromJpegs,
     BACKUP_APP_ID: BACKUP_APP_ID,
     BACKUP_VERSION: BACKUP_VERSION,
     t: t,
@@ -1507,19 +1577,21 @@ if (typeof document !== 'undefined') {
     $('zoomFitBtn').addEventListener('click', function () { fitZoom(true); });
 
 
-    /* ----- Save month as PDF (print stylesheet + Save as PDF) ----- */
+    /* ----- Save month as PDF -----
+       The PDF is generated in the app itself (canvas -> JPEG -> PDF),
+       because window.print() does nothing inside an installed iOS PWA
+       (Fiz's iPhone showed only the hint toast, no dialog). Drawing on
+       a canvas uses system fonts, so Bengali/Japanese render correctly,
+       and it works offline on iPhone, Android and desktop alike.
+       The print stylesheet is kept for Ctrl+P on desktop. */
 
-    // Builds a clean, print-only copy of the open month sheet. Using the
-    // browser's own print-to-PDF keeps Bengali/Japanese text correct with
-    // system fonts — no external library needed.
-    function buildPrintSheet() {
+    function monthPdfData() {
       var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       var byDate = {};
       state.shifts.forEach(function (s) {
         (byDate[s.date] = byDate[s.date] || []).push(s);
       });
-
-      var rowsHtml = '';
+      var rows = [];
       var overDays = 0;
       for (var d = 1; d <= daysInMonth; d++) {
         var dateStr = monthPrefix() + '-' + String(d).padStart(2, '0');
@@ -1532,50 +1604,62 @@ if (typeof document !== 'undefined') {
         var over = rollMin > limit * 60;
         if (over) overDays++;
         var vac = isVacationDay(dateStr, state.vacations);
-
-        var rows = dayShifts.length ? dayShifts : [null];
-        rows.forEach(function (shift, idx) {
-          var dateCell = idx === 0
-            ? '<td>' + d + (vac ? ' <span class="print-vac" title="' + esc(t('vacationDay')) + '">●</span>' : '') + '</td><td>' + esc(t('days')[dow]) + '</td>'
-            : '<td></td><td></td>';
-          var cells;
-          if (shift) {
-            var job = jobById(shift.jobId);
-            var min = shiftMinutes(shift.start, shift.end, shift.breakMin);
-            cells =
-              '<td><span class="print-dot" style="background:' + esc(job.color) + '"></span>' + esc(job.name) + '</td>' +
-              '<td class="num">' + esc(shift.start) + '</td>' +
-              '<td class="num">' + esc(displayEnd(shift)) + '</td>' +
-              '<td class="num">' + (shift.breakMin || 0) + ' ' + esc(t('breakUnit')) + '</td>' +
-              '<td class="num strong">' + minutesToDecimal(min).toFixed(2) + '</td>';
-          } else {
-            cells = '<td></td><td></td><td></td><td></td><td></td>';
-          }
-          var rollCell = idx === 0
-            ? '<td class="num">' + minutesToDecimal(rollMin).toFixed(2) + ' / ' + limit + '</td>' +
-              '<td><span class="pill ' + (over ? 'pill-over' : 'pill-safe') + '">' + (over ? 'OVER' : 'SAFE') + '</span></td>'
-            : '<td></td><td></td>';
-          rowsHtml += '<tr' + (dow === 0 || dow === 6 ? ' class="weekend"' : '') + '>' +
-            dateCell + cells + rollCell + '</tr>';
+        (dayShifts.length ? dayShifts : [null]).forEach(function (shift, idx) {
+          rows.push({
+            d: d, dow: dow, vac: vac, first: idx === 0, weekend: dow === 0 || dow === 6,
+            shift: shift, job: shift ? jobById(shift.jobId) : null,
+            min: shift ? shiftMinutes(shift.start, shift.end, shift.breakMin) : 0,
+            rollMin: rollMin, limit: limit, over: over
+          });
         });
       }
-
       var monthShifts = shiftsInMonth();
       var monthMin = monthShifts.reduce(function (a, s) {
         return a + shiftMinutes(s.start, s.end, s.breakMin);
       }, 0);
-      var jobTotalsHtml = state.jobs.map(function (job) {
-        var min = monthShifts
-          .filter(function (s) { return s.jobId === job.id; })
-          .reduce(function (a, s) { return a + shiftMinutes(s.start, s.end, s.breakMin); }, 0);
-        return '<li><span class="print-dot" style="background:' + esc(job.color) + '"></span>' +
-          esc(job.name) + ': <strong>' + esc(formatDecimal(min)) + '</strong> (' + esc(formatHM(min)) + ')</li>';
-      }).join('');
+      var jobTotals = state.jobs.map(function (job) {
+        return {
+          job: job,
+          min: monthShifts
+            .filter(function (s) { return s.jobId === job.id; })
+            .reduce(function (a, s) { return a + shiftMinutes(s.start, s.end, s.breakMin); }, 0)
+        };
+      });
+      return {
+        monthLabel: t('monthTitle', { month: t('months')[viewMonth], year: viewYear }),
+        rows: rows, overDays: overDays,
+        monthMin: monthMin, monthShiftCount: monthShifts.length,
+        jobTotals: jobTotals
+      };
+    }
 
-      var monthLabel = t('monthTitle', { month: t('months')[viewMonth], year: viewYear });
+    // Clean print-only copy of the open month sheet (desktop Ctrl+P).
+    function buildPrintSheet() {
+      var data = monthPdfData();
+      var rowsHtml = data.rows.map(function (r) {
+        var dateCell = r.first
+          ? '<td>' + r.d + (r.vac ? ' <span class="print-vac" title="' + esc(t('vacationDay')) + '">●</span>' : '') + '</td><td>' + esc(t('days')[r.dow]) + '</td>'
+          : '<td></td><td></td>';
+        var cells = r.shift
+          ? '<td><span class="print-dot" style="background:' + esc(r.job.color) + '"></span>' + esc(r.job.name) + '</td>' +
+            '<td class="num">' + esc(r.shift.start) + '</td>' +
+            '<td class="num">' + esc(displayEnd(r.shift)) + '</td>' +
+            '<td class="num">' + (r.shift.breakMin || 0) + ' ' + esc(t('breakUnit')) + '</td>' +
+            '<td class="num strong">' + minutesToDecimal(r.min).toFixed(2) + '</td>'
+          : '<td></td><td></td><td></td><td></td><td></td>';
+        var rollCell = r.first
+          ? '<td class="num">' + minutesToDecimal(r.rollMin).toFixed(2) + ' / ' + r.limit + '</td>' +
+            '<td><span class="pill ' + (r.over ? 'pill-over' : 'pill-safe') + '">' + (r.over ? 'OVER' : 'SAFE') + '</span></td>'
+          : '<td></td><td></td>';
+        return '<tr' + (r.weekend ? ' class="weekend"' : '') + '>' + dateCell + cells + rollCell + '</tr>';
+      }).join('');
+      var jobTotalsHtml = data.jobTotals.map(function (jt) {
+        return '<li><span class="print-dot" style="background:' + esc(jt.job.color) + '"></span>' +
+          esc(jt.job.name) + ': <strong>' + esc(formatDecimal(jt.min)) + '</strong> (' + esc(formatHM(jt.min)) + ')</li>';
+      }).join('');
       $('printSheet').innerHTML =
         '<div class="print-head">' +
-          '<h1>' + esc(t('appTitle')) + ' — ' + esc(monthLabel) + '</h1>' +
+          '<h1>' + esc(t('appTitle')) + ' — ' + esc(data.monthLabel) + '</h1>' +
           '<p class="print-credit">Creator by Mohammad Hafiz</p>' +
         '</div>' +
         '<table class="print-table"><thead><tr>' +
@@ -1586,30 +1670,308 @@ if (typeof document !== 'undefined') {
           '<th>' + esc(t('status')) + '</th>' +
         '</tr></thead><tbody>' + rowsHtml + '</tbody>' +
         '<tfoot><tr><td colspan="6" class="foot-label">' + esc(t('footMonthTotal')) + '</td>' +
-          '<td class="num strong">' + minutesToDecimal(monthMin).toFixed(2) + '</td>' +
-          '<td colspan="2" class="num">' + esc(formatHM(monthMin)) + ' · ' +
-            esc(t('shiftsCount', { n: monthShifts.length })) + '</td></tr></tfoot></table>' +
+          '<td class="num strong">' + minutesToDecimal(data.monthMin).toFixed(2) + '</td>' +
+          '<td colspan="2" class="num">' + esc(formatHM(data.monthMin)) + ' · ' +
+            esc(t('shiftsCount', { n: data.monthShiftCount })) + '</td></tr></tfoot></table>' +
         '<div class="print-summary">' +
           '<div><h2>' + esc(t('myJobs')) + '</h2><ul>' + jobTotalsHtml + '</ul></div>' +
-          '<div><h2>' + esc(t('status')) + '</h2><p class="' + (overDays ? 'print-over' : 'print-safe') + '">' +
-            esc(overDays ? t('pdfOverDays', { n: overDays }) : t('pdfAllSafe')) + '</p></div>' +
+          '<div><h2>' + esc(t('status')) + '</h2><p class="' + (data.overDays ? 'print-over' : 'print-safe') + '">' +
+            esc(data.overDays ? t('pdfOverDays', { n: data.overDays }) : t('pdfAllSafe')) + '</p></div>' +
         '</div>';
     }
 
-    var titleBeforePrint = null;
-    function printMonthPdf() {
-      buildPrintSheet();
-      toast(t('pdfHint'));
-      // Browsers suggest the page title as the PDF file name.
-      titleBeforePrint = document.title;
-      document.title = 'baito-hours-' + monthPrefix();
-      setTimeout(function () { window.print(); }, 700);
+    var PDF_PAGE_W = 842; // A4 landscape, PDF points
+    var PDF_PAGE_H = 595;
+    var PDF_SCALE = 2;    // canvas rendered at 2x so text stays sharp
+
+    function pdfFont(size, weight) {
+      return (weight ? weight + ' ' : '') + size + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", "Hind Siliguri", "Hiragino Sans", "Noto Sans JP", sans-serif';
+    }
+    function fitText(ctx, text, maxWidth) {
+      text = String(text);
+      if (ctx.measureText(text).width <= maxWidth) return text;
+      while (text.length > 1 && ctx.measureText(text + '…').width > maxWidth) {
+        text = text.slice(0, -1);
+      }
+      return text + '…';
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Draws the month sheet onto one canvas per PDF page.
+    function renderPdfCanvases(data) {
+      var margin = 24;
+      var tableW = PDF_PAGE_W - margin * 2;
+      var colW = [42, 52, 218, 72, 72, 78, 72, 112, 76]; // sums to tableW
+      var colX = [];
+      colW.reduce(function (x, w) { colX.push(x); return x + w; }, margin);
+      var headers = [t('colDate'), t('colDay'), t('colJob'), t('colStart'), t('colEnd'),
+        t('colBreak'), t('colHours'), t('col7day'), t('status')];
+      var rightAlign = [false, false, false, true, true, true, true, true, false];
+
+      // Fit one page when possible by shrinking row height a little;
+      // otherwise paginate with a repeated header.
+      var titleH = 34, headH = 21, footH = 19;
+      var summaryH = 30 + Math.max(data.jobTotals.length, 1) * 15 + 14;
+      var availH = PDF_PAGE_H - margin * 2 - titleH - headH - footH - summaryH;
+      var rowH = Math.min(15, availH / data.rows.length);
+      var perPage;
+      if (rowH >= 10.5) {
+        perPage = data.rows.length;
+      } else {
+        rowH = 14.5;
+        perPage = Math.floor((PDF_PAGE_H - margin * 2 - titleH - headH - footH) / rowH);
+      }
+      var fontSize = rowH >= 14 ? 10 : 9.5;
+      var pages = [];
+      for (var start = 0; start < data.rows.length; start += perPage) {
+        pages.push(data.rows.slice(start, start + perPage));
+      }
+      if (!pages.length) pages = [[]];
+
+      return pages.map(function (pageRows, pageIdx) {
+        var canvas = document.createElement('canvas');
+        canvas.width = PDF_PAGE_W * PDF_SCALE;
+        canvas.height = PDF_PAGE_H * PDF_SCALE;
+        var ctx = canvas.getContext('2d');
+        ctx.scale(PDF_SCALE, PDF_SCALE);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, PDF_PAGE_W, PDF_PAGE_H);
+        ctx.textBaseline = 'middle';
+
+        // Title + credit
+        ctx.fillStyle = '#17211d';
+        ctx.font = pdfFont(17, '700');
+        ctx.textAlign = 'left';
+        ctx.fillText(fitText(ctx, t('appTitle') + ' — ' + data.monthLabel, tableW - 220),
+          margin, margin + 12);
+        ctx.font = pdfFont(10.5, '700');
+        ctx.fillStyle = '#075c45';
+        ctx.textAlign = 'right';
+        ctx.fillText('Creator by Mohammad Hafiz', margin + tableW, margin + 12);
+
+        var y = margin + titleH;
+        // Header row
+        ctx.fillStyle = '#0b7a5c';
+        ctx.fillRect(margin, y, tableW, headH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = pdfFont(10, '700');
+        headers.forEach(function (h, i) {
+          ctx.textAlign = rightAlign[i] ? 'right' : 'left';
+          var tx = rightAlign[i] ? colX[i] + colW[i] - 7 : colX[i] + 7;
+          ctx.fillText(fitText(ctx, h, colW[i] - 12), tx, y + headH / 2 + 0.5);
+        });
+        y += headH;
+
+        // Body rows
+        pageRows.forEach(function (r, ri) {
+          var globalIdx = pageIdx * perPage + ri;
+          if (globalIdx % 2 === 1) {
+            ctx.fillStyle = '#f4f8f6';
+            ctx.fillRect(margin, y, tableW, rowH);
+          }
+          var cy = y + rowH / 2 + 0.5;
+          ctx.font = pdfFont(fontSize);
+          if (r.first) {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = r.weekend ? '#c0392b' : '#17211d';
+            ctx.font = pdfFont(fontSize, r.weekend ? '700' : '');
+            ctx.fillText(String(r.d), colX[0] + 7, cy);
+            if (r.vac) {
+              ctx.fillStyle = '#b7791f';
+              ctx.beginPath();
+              ctx.arc(colX[0] + 26, cy, 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = '#17211d';
+            ctx.font = pdfFont(fontSize);
+            ctx.fillText(fitText(ctx, t('days')[r.dow], colW[1] - 12), colX[1] + 7, cy);
+          }
+          if (r.shift) {
+            ctx.fillStyle = r.job.color;
+            ctx.beginPath();
+            ctx.arc(colX[2] + 11, cy, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#17211d';
+            ctx.textAlign = 'left';
+            ctx.fillText(fitText(ctx, r.job.name, colW[2] - 28), colX[2] + 21, cy);
+            ctx.textAlign = 'right';
+            ctx.fillText(r.shift.start, colX[3] + colW[3] - 7, cy);
+            ctx.fillText(displayEnd(r.shift), colX[4] + colW[4] - 7, cy);
+            ctx.fillText((r.shift.breakMin || 0) + ' ' + t('breakUnit'), colX[5] + colW[5] - 7, cy);
+            ctx.font = pdfFont(fontSize, '700');
+            ctx.fillText(minutesToDecimal(r.min).toFixed(2), colX[6] + colW[6] - 7, cy);
+            ctx.font = pdfFont(fontSize);
+          }
+          if (r.first) {
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#17211d';
+            ctx.fillText(minutesToDecimal(r.rollMin).toFixed(2) + ' / ' + r.limit,
+              colX[7] + colW[7] - 7, cy);
+            // SAFE / OVER pill
+            var label = r.over ? 'OVER' : 'SAFE';
+            ctx.font = pdfFont(8.5, '800');
+            var pillW = ctx.measureText(label).width + 16;
+            ctx.fillStyle = r.over ? '#c0392b' : '#e6f4ef';
+            roundRect(ctx, colX[8] + 7, cy - 7.5, pillW, 15, 7.5);
+            ctx.fill();
+            ctx.fillStyle = r.over ? '#ffffff' : '#075c45';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, colX[8] + 7 + pillW / 2, cy + 0.5);
+          }
+          // Row separator
+          ctx.strokeStyle = '#d9e2dd';
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(margin, y + rowH);
+          ctx.lineTo(margin + tableW, y + rowH);
+          ctx.stroke();
+          y += rowH;
+        });
+
+        // Footer row (month total) — on the last page only; on earlier
+        // pages it would be misleading, so show page number instead.
+        var isLast = pageIdx === pages.length - 1;
+        ctx.fillStyle = '#e6f4ef';
+        ctx.fillRect(margin, y, tableW, footH);
+        ctx.fillStyle = '#17211d';
+        ctx.font = pdfFont(10, '700');
+        if (isLast) {
+          ctx.textAlign = 'right';
+          ctx.fillText(t('footMonthTotal'), colX[6] - 7, y + footH / 2 + 0.5);
+          ctx.fillText(minutesToDecimal(data.monthMin).toFixed(2),
+            colX[6] + colW[6] - 7, y + footH / 2 + 0.5);
+          ctx.textAlign = 'left';
+          ctx.fillText(formatHM(data.monthMin) + ' · ' +
+            t('shiftsCount', { n: data.monthShiftCount }), colX[7] + 7, y + footH / 2 + 0.5);
+        }
+        if (pages.length > 1) {
+          ctx.textAlign = 'right';
+          ctx.font = pdfFont(9);
+          ctx.fillStyle = '#5c6b64';
+          ctx.fillText((pageIdx + 1) + ' / ' + pages.length,
+            margin + tableW - 7, y + footH / 2 + 0.5);
+        }
+        // Table border + column separators
+        var tableTop = margin + titleH;
+        var tableBottom = y + footH;
+        ctx.strokeStyle = '#b9c6bf';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(margin, tableTop, tableW, tableBottom - tableTop);
+        ctx.strokeStyle = '#d9e2dd';
+        ctx.lineWidth = 0.6;
+        colX.slice(1).forEach(function (x) {
+          ctx.beginPath();
+          ctx.moveTo(x, tableTop);
+          ctx.lineTo(x, tableBottom);
+          ctx.stroke();
+        });
+        y = tableBottom;
+
+        // Summary (last page): per-job totals + SAFE/OVER note
+        if (isLast) {
+          y += 16;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#17211d';
+          ctx.font = pdfFont(11.5, '700');
+          ctx.fillText(t('myJobs'), margin, y);
+          ctx.fillText(t('status'), margin + 420, y);
+          var summaryTitleY = y;
+          y += 8;
+          ctx.font = pdfFont(10);
+          data.jobTotals.forEach(function (jt) {
+            y += 15;
+            ctx.fillStyle = jt.job.color;
+            ctx.beginPath();
+            ctx.arc(margin + 5, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#17211d';
+            ctx.fillText(fitText(ctx,
+              jt.job.name + ': ' + formatDecimal(jt.min) + ' (' + formatHM(jt.min) + ')', 400),
+              margin + 15, y);
+          });
+          ctx.font = pdfFont(10, '700');
+          ctx.fillStyle = data.overDays ? '#c0392b' : '#075c45';
+          ctx.fillText(fitText(ctx,
+            data.overDays ? t('pdfOverDays', { n: data.overDays }) : t('pdfAllSafe'),
+            tableW - 420), margin + 420, summaryTitleY + 23);
+        }
+        return canvas;
+      });
+    }
+
+    function canvasJpegBytes(canvas) {
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      var b64 = dataUrl.split(',')[1];
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function isIOSDevice() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function saveMonthPdf() {
+      var fileName = 'baito-hours-' + monthPrefix() + '.pdf';
+      var pdfBytes;
+      try {
+        var data = monthPdfData();
+        var pages = renderPdfCanvases(data).map(function (canvas) {
+          return {
+            jpeg: canvasJpegBytes(canvas),
+            width: canvas.width, height: canvas.height,
+            pageWidth: PDF_PAGE_W, pageHeight: PDF_PAGE_H
+          };
+        });
+        pdfBytes = buildPdfFromJpegs(pages);
+      } catch (e) {
+        toast(t('pdfError'));
+        return;
+      }
+      var blob = new Blob([pdfBytes], { type: 'application/pdf' });
+
+      // iPhone/iPad (incl. installed PWA): share sheet -> Save to Files.
+      // Done synchronously in the tap handler so iOS keeps the gesture.
+      if (isIOSDevice() && navigator.share && typeof File !== 'undefined') {
+        var file = new File([blob], fileName, { type: 'application/pdf' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          toast(t('pdfHintIOS'));
+          navigator.share({ files: [file], title: fileName }).catch(function (err) {
+            if (err && err.name === 'AbortError') return; // user cancelled
+            openPdfBlob(blob);
+          });
+          return;
+        }
+      }
+      // Android / desktop: direct download.
+      toast(t('pdfDownloading'));
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+    function openPdfBlob(blob) {
+      var url = URL.createObjectURL(blob);
+      var win = window.open(url, '_blank');
+      if (!win) window.location.href = url;
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     }
     window.addEventListener('beforeprint', buildPrintSheet);
-    window.addEventListener('afterprint', function () {
-      if (titleBeforePrint) { document.title = titleBeforePrint; titleBeforePrint = null; }
-    });
-    $('pdfBtn').addEventListener('click', printMonthPdf);
+    $('pdfBtn').addEventListener('click', saveMonthPdf);
 
     /* ----- Help & install ----- */
 

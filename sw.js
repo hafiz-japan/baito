@@ -1,6 +1,6 @@
 'use strict';
 /* বাইতো সময় হিসাব — offline cache. Relative paths only (subpath-safe). */
-var CACHE_NAME = 'baito-hisab-v6';
+var CACHE_NAME = 'baito-hisab-v7';
 var ASSETS = [
   './',
   'index.html',
