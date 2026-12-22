@@ -758,6 +758,48 @@ function buildPdfFromJpegs(pages) {
   return out;
 }
 
+
+/* ---------- PDF page layout (pure, unit-testable in Node) ----------
+   A whole month must fit on ONE A4 landscape page. The old layout
+   reserved a tall summary block and refused to shrink rows below
+   10.5pt, so a month with extra shift rows (double-shift days)
+   spilled onto a second page. Now the summary is compact and row
+   height/font shrink dynamically with the row count: a typical
+   month (31 days, up to ~49 rows with 2 jobs) is always 1 page.
+   Only truly extreme row counts paginate, balanced across pages
+   with the summary reserved on every page so nothing overflows. */
+var PDF_PAGE_W = 842; // A4 landscape, PDF points
+var PDF_PAGE_H = 595;
+function pdfLayout(rowCount, jobCount) {
+  var margin = 18, titleH = 30, headH = 19, footH = 18;
+  var jobs = Math.max(1, jobCount || 1);
+  // Matches the summary drawing: title baseline +13, first job/status
+  // line +15, each extra job +13, plus descender room.
+  var summaryH = 33 + (jobs - 1) * 13;
+  var availH = PDF_PAGE_H - margin * 2 - titleH - headH - footH - summaryH;
+  var rows = Math.max(1, rowCount || 1);
+  var MIN_ROW_H = 9; // smallest readable row; ~49 rows fit with 2 jobs
+  var pages, perPage, rowH;
+  if (availH / rows >= MIN_ROW_H) {
+    pages = 1;
+    perPage = rows;
+    rowH = Math.min(15, availH / rows);
+  } else {
+    pages = Math.ceil(rows / Math.floor(availH / MIN_ROW_H));
+    perPage = Math.ceil(rows / pages);
+    rowH = Math.min(13.5, availH / perPage);
+  }
+  var fontSize = rowH >= 13 ? 10 : rowH >= 11.5 ? 9.5 : rowH >= 10 ? 9 : 8.5;
+  return {
+    margin: margin, titleH: titleH, headH: headH, footH: footH,
+    summaryH: summaryH, availH: availH, rowH: rowH, fontSize: fontSize,
+    perPage: perPage, pages: pages,
+    // Total height used on the fullest page; must stay <= page height.
+    usedH: margin * 2 + titleH + headH + footH + summaryH +
+      Math.min(rows, perPage) * rowH
+  };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     shiftMinutes: shiftMinutes,
@@ -771,6 +813,7 @@ if (typeof module !== 'undefined' && module.exports) {
     createBackup: createBackup,
     validateBackup: validateBackup,
     buildPdfFromJpegs: buildPdfFromJpegs,
+    pdfLayout: pdfLayout,
     BACKUP_APP_ID: BACKUP_APP_ID,
     BACKUP_VERSION: BACKUP_VERSION,
     t: t,
@@ -1680,8 +1723,6 @@ if (typeof document !== 'undefined') {
         '</div>';
     }
 
-    var PDF_PAGE_W = 842; // A4 landscape, PDF points
-    var PDF_PAGE_H = 595;
     var PDF_SCALE = 2;    // canvas rendered at 2x so text stays sharp
 
     function pdfFont(size, weight) {
@@ -1707,29 +1748,21 @@ if (typeof document !== 'undefined') {
 
     // Draws the month sheet onto one canvas per PDF page.
     function renderPdfCanvases(data) {
-      var margin = 24;
+      var layout = pdfLayout(data.rows.length, data.jobTotals.length);
+      var margin = layout.margin;
       var tableW = PDF_PAGE_W - margin * 2;
-      var colW = [42, 52, 218, 72, 72, 78, 72, 112, 76]; // sums to tableW
+      var colW = [42, 52, 230, 72, 72, 78, 72, 112, 76]; // sums to tableW
       var colX = [];
       colW.reduce(function (x, w) { colX.push(x); return x + w; }, margin);
       var headers = [t('colDate'), t('colDay'), t('colJob'), t('colStart'), t('colEnd'),
         t('colBreak'), t('colHours'), t('col7day'), t('status')];
       var rightAlign = [false, false, false, true, true, true, true, true, false];
 
-      // Fit one page when possible by shrinking row height a little;
-      // otherwise paginate with a repeated header.
-      var titleH = 34, headH = 21, footH = 19;
-      var summaryH = 30 + Math.max(data.jobTotals.length, 1) * 15 + 14;
-      var availH = PDF_PAGE_H - margin * 2 - titleH - headH - footH - summaryH;
-      var rowH = Math.min(15, availH / data.rows.length);
-      var perPage;
-      if (rowH >= 10.5) {
-        perPage = data.rows.length;
-      } else {
-        rowH = 14.5;
-        perPage = Math.floor((PDF_PAGE_H - margin * 2 - titleH - headH - footH) / rowH);
-      }
-      var fontSize = rowH >= 14 ? 10 : 9.5;
+      // One page for a normal month: pdfLayout shrinks row height and
+      // font dynamically so 31 days + double-shift rows + summary fit.
+      var titleH = layout.titleH, headH = layout.headH, footH = layout.footH;
+      var rowH = layout.rowH, perPage = layout.perPage;
+      var fontSize = layout.fontSize;
       var pages = [];
       for (var start = 0; start < data.rows.length; start += perPage) {
         pages.push(data.rows.slice(start, start + perPage));
@@ -1748,21 +1781,21 @@ if (typeof document !== 'undefined') {
 
         // Title + credit
         ctx.fillStyle = '#17211d';
-        ctx.font = pdfFont(17, '700');
+        ctx.font = pdfFont(16, '700');
         ctx.textAlign = 'left';
         ctx.fillText(fitText(ctx, t('appTitle') + ' — ' + data.monthLabel, tableW - 220),
-          margin, margin + 12);
+          margin, margin + 11);
         ctx.font = pdfFont(10.5, '700');
         ctx.fillStyle = '#075c45';
         ctx.textAlign = 'right';
-        ctx.fillText('Creator by Mohammad Hafiz', margin + tableW, margin + 12);
+        ctx.fillText('Creator by Mohammad Hafiz', margin + tableW, margin + 11);
 
         var y = margin + titleH;
         // Header row
         ctx.fillStyle = '#0b7a5c';
         ctx.fillRect(margin, y, tableW, headH);
         ctx.fillStyle = '#ffffff';
-        ctx.font = pdfFont(10, '700');
+        ctx.font = pdfFont(9.5, '700');
         headers.forEach(function (h, i) {
           ctx.textAlign = rightAlign[i] ? 'right' : 'left';
           var tx = rightAlign[i] ? colX[i] + colW[i] - 7 : colX[i] + 7;
@@ -1817,10 +1850,11 @@ if (typeof document !== 'undefined') {
               colX[7] + colW[7] - 7, cy);
             // SAFE / OVER pill
             var label = r.over ? 'OVER' : 'SAFE';
-            ctx.font = pdfFont(8.5, '800');
-            var pillW = ctx.measureText(label).width + 16;
+            ctx.font = pdfFont(rowH >= 12 ? 8.5 : 7.5, '800');
+            var pillW = ctx.measureText(label).width + 14;
+            var pillH = Math.min(15, rowH - 1.5);
             ctx.fillStyle = r.over ? '#c0392b' : '#e6f4ef';
-            roundRect(ctx, colX[8] + 7, cy - 7.5, pillW, 15, 7.5);
+            roundRect(ctx, colX[8] + 7, cy - pillH / 2, pillW, pillH, pillH / 2);
             ctx.fill();
             ctx.fillStyle = r.over ? '#ffffff' : '#075c45';
             ctx.textAlign = 'center';
@@ -1842,7 +1876,7 @@ if (typeof document !== 'undefined') {
         ctx.fillStyle = '#e6f4ef';
         ctx.fillRect(margin, y, tableW, footH);
         ctx.fillStyle = '#17211d';
-        ctx.font = pdfFont(10, '700');
+        ctx.font = pdfFont(9.5, '700');
         if (isLast) {
           ctx.textAlign = 'right';
           ctx.fillText(t('footMonthTotal'), colX[6] - 7, y + footH / 2 + 0.5);
@@ -1877,17 +1911,17 @@ if (typeof document !== 'undefined') {
 
         // Summary (last page): per-job totals + SAFE/OVER note
         if (isLast) {
-          y += 16;
+          y += 13;
           ctx.textAlign = 'left';
           ctx.fillStyle = '#17211d';
-          ctx.font = pdfFont(11.5, '700');
+          ctx.font = pdfFont(11, '700');
           ctx.fillText(t('myJobs'), margin, y);
           ctx.fillText(t('status'), margin + 420, y);
           var summaryTitleY = y;
-          y += 8;
-          ctx.font = pdfFont(10);
+          y += 2;
+          ctx.font = pdfFont(9.5);
           data.jobTotals.forEach(function (jt) {
-            y += 15;
+            y += 13;
             ctx.fillStyle = jt.job.color;
             ctx.beginPath();
             ctx.arc(margin + 5, y, 4, 0, Math.PI * 2);
@@ -1897,11 +1931,11 @@ if (typeof document !== 'undefined') {
               jt.job.name + ': ' + formatDecimal(jt.min) + ' (' + formatHM(jt.min) + ')', 400),
               margin + 15, y);
           });
-          ctx.font = pdfFont(10, '700');
+          ctx.font = pdfFont(9.5, '700');
           ctx.fillStyle = data.overDays ? '#c0392b' : '#075c45';
           ctx.fillText(fitText(ctx,
             data.overDays ? t('pdfOverDays', { n: data.overDays }) : t('pdfAllSafe'),
-            tableW - 420), margin + 420, summaryTitleY + 23);
+            tableW - 420), margin + 420, summaryTitleY + 15);
         }
         return canvas;
       });
