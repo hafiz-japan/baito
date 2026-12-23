@@ -1,5 +1,5 @@
 'use strict';
-/* বাইতো সময় হিসাব — Creator by Mohammad Hafiz
+/* বাইতো সময় হিসাব — Created by Mohammad Hafiz
    Standalone PWA: all data lives in this device's localStorage.
    UI languages: Bengali (বাংলা), English, Japanese (日本語). */
 
@@ -147,7 +147,7 @@ var I18N = {
     days: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
     hm: '{h} ঘণ্টা {m} মিনিট',
     helpBody:
-      '<p><strong>বাইতো সময় হিসাব</strong> — Creator by Mohammad Hafiz</p>' +
+      '<p><strong>বাইতো সময় হিসাব</strong> — Created by Mohammad Hafiz</p>' +
       '<p>জাপানে বাইতো করা ছাত্রদের জন্য। মাসের সব শিফট বসালে নিজে নিজেই হিসাব হবে: কোন দিন কত ঘণ্টা, মাসে মোট কত, আর সপ্তাহের সীমা পেরিয়ে গেলে <strong>OVER</strong> সতর্কবার্তা।</p>' +
       '<h4>নিয়ম</h4><ul>' +
       '<li>সাধারণ সময়ে: সপ্তাহে সর্বোচ্চ <strong>28 ঘণ্টা</strong></li>' +
@@ -298,7 +298,7 @@ var I18N = {
     days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     hm: '{h}h {m}m',
     helpBody:
-      '<p><strong>Baito Hours Calculator</strong> — Creator by Mohammad Hafiz</p>' +
+      '<p><strong>Baito Hours Calculator</strong> — Created by Mohammad Hafiz</p>' +
       '<p>For students working part-time (baito) in Japan. Enter all your shifts for the month and it calculates automatically: hours per day, the monthly total, and an <strong>OVER</strong> warning if you pass the weekly limit.</p>' +
       '<h4>Rules</h4><ul>' +
       '<li>Normal periods: max <strong>28 hours</strong> per week</li>' +
@@ -449,7 +449,7 @@ var I18N = {
     days: ['日', '月', '火', '水', '木', '金', '土'],
     hm: '{h}時間{m}分',
     helpBody:
-      '<p><strong>バイト時間計算</strong> — Creator by Mohammad Hafiz</p>' +
+      '<p><strong>バイト時間計算</strong> — Created by Mohammad Hafiz</p>' +
       '<p>日本でアルバイトをする留学生のためのアプリです。1か月のシフトを入力すると、1日ごとの時間、月の合計、そして週の上限を超えたときの <strong>OVER</strong> 警告が自動で計算されます。</p>' +
       '<h4>ルール</h4><ul>' +
       '<li>通常期間：週に最大 <strong>28時間</strong></li>' +
@@ -977,7 +977,7 @@ if (typeof document !== 'undefined') {
 
     function applyLanguage() {
       document.documentElement.lang = currentLang;
-      document.title = t('appTitle') + ' — Creator by Mohammad Hafiz';
+      document.title = t('appTitle') + ' — Created by Mohammad Hafiz';
       document.querySelectorAll('[data-i18n]').forEach(function (el) {
         el.textContent = t(el.getAttribute('data-i18n'), limitParams());
       });
@@ -1703,7 +1703,7 @@ if (typeof document !== 'undefined') {
       $('printSheet').innerHTML =
         '<div class="print-head">' +
           '<h1>' + esc(t('appTitle')) + ' — ' + esc(data.monthLabel) + '</h1>' +
-          '<p class="print-credit">Creator by Mohammad Hafiz</p>' +
+          '<p class="print-credit">Created by Mohammad Hafiz</p>' +
         '</div>' +
         '<table class="print-table"><thead><tr>' +
           '<th>' + esc(t('colDate')) + '</th><th>' + esc(t('colDay')) + '</th>' +
@@ -1788,7 +1788,7 @@ if (typeof document !== 'undefined') {
         ctx.font = pdfFont(10.5, '700');
         ctx.fillStyle = '#075c45';
         ctx.textAlign = 'right';
-        ctx.fillText('Creator by Mohammad Hafiz', margin + tableW, margin + 11);
+        ctx.fillText('Created by Mohammad Hafiz', margin + tableW, margin + 11);
 
         var y = margin + titleH;
         // Header row
