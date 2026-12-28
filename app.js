@@ -26,7 +26,7 @@ var I18N = {
     close: 'বন্ধ করো',
     installBannerTitle: 'ফোনে অ্যাপের মতো ব্যবহার করো',
     welcomeTitle: '👋 স্বাগতম! বাইতো সময় হিসাব',
-    welcomeText: 'প্রথমে জবের নাম ঠিক করো, স্কুল বন্ধ থাকলে বন্ধের তারিখ যোগ করো, তারপর একে একে শিফট যোগ করো। সপ্তাহের সীমা পেরোলে অ্যাপ নিজেই OVER বলে সতর্ক করবে।',
+    welcomeText: 'তোমার বাইতোর সময় হিসাব এখন সহজেই রাখতে পারবে।',
     welcomeGuide: 'ব্যবহারের নিয়ম দেখো',
     installHintIOS: 'iPhone-এ: Safari-তে Share বোতাম → Add to Home Screen → Add',
     installHintAndroid: 'Android-এ: Chrome মেনু (⋮) → Install app / অ্যাপ ইনস্টল করুন',
@@ -159,10 +159,10 @@ var I18N = {
       '<h4>১. শিফট যোগ করা</h4><ol>' +
       '<li>যে মাসে শিফট, সেই মাসের শিট খোলো (নিচের ৪ নম্বর দেখো)।</li>' +
       '<li><strong>＋ শিফট যোগ করো</strong> বোতামে চাপ দাও, অথবা টেবিলে ওই তারিখের খালি সারিতে চাপ দাও।</li>' +
-      '<li><strong>তারিখ</strong> নিজে বেছে নাও — আগে থেকে কিছু সিলেক্ট থাকে না, যাতে ভুল তারিখে সেভ না হয়। মাসটা শিটের মাসই থাকবে।</li>' +
+      '<li><strong>তারিখ</strong> বেছে নাও। টেবিলে ওই তারিখের সারিতে চাপ দিয়ে খুললে তারিখটা আগেই বসানো থাকবে; <strong>＋ শিফট যোগ করো</strong> বোতাম থেকে খুললে নিজে বেছে নিতে হবে, যাতে ভুল তারিখে সেভ না হয়। মাসটা শিটের মাসই থাকবে।</li>' +
       '<li><strong>জব</strong> বেছে নাও — কোন জবের শিফট, সেটাও নিজে সিলেক্ট করতে হবে।</li>' +
       '<li><strong>শুরু</strong> আর <strong>শেষ</strong> সময় বসাও (২৪ ঘণ্টার হিসাবে)। রাত পেরিয়ে শেষ হলে শেষের ঘণ্টায় 24, 25, 26… বেছে নাও — যেমন রাত ১টায় শেষ হলে 25:00।</li>' +
-      '<li><strong>বিরতি</strong> কত মিনিট ছিল বসাও (না থাকলে 0)।</li>' +
+      '<li><strong>বিরতি</strong> কত মিনিট ছিল বসাও (না থাকলে 0)। শুরু/শেষের সময়ে তোমার সবচেয়ে বেশি ব্যবহার করা সময়টাই আগে থেকে বসানো থাকবে — আলাদা হলে শুধু বদলে নাও।</li>' +
       '<li>নিচে মোট ঘণ্টা দেখে <strong>সেভ</strong> চাপো। তারিখ বা জব বেছে না নিলে সেভ হবে না, মনে করিয়ে দেবে।</li></ol>' +
       '<h4>২. শিফট বদলানো বা মোছা</h4><p>টেবিলে শিফটের সারিতে চাপ দিলেই ওই শিফট খুলবে। বদলে <strong>সেভ</strong> চাপো, আর মুছতে চাইলে নিচের <strong>মুছে ফেলো</strong> বোতাম।</p>' +
       '<h4>৩. জব যোগ করা ও বদলানো</h4><p>একাধিক জব থাকলে <strong>＋ জব যোগ করো</strong> চাপ দিয়ে নতুন জব বানাও, নাম আর রং বেছে নাও। জবের নামে চাপ দিলে নাম/রং বদলানো যায়। মনে রেখো: সপ্তাহের সীমা <strong>সব জবের ঘণ্টা মিলিয়ে</strong> হিসাব হয়, আলাদা আলাদা নয়।</p>' +
@@ -200,7 +200,7 @@ var I18N = {
     close: 'Close',
     installBannerTitle: 'Use it like an app on your phone',
     welcomeTitle: '👋 Welcome! Baito Hours Calculator',
-    welcomeText: 'First set your job name, add your school vacation dates if any, then add shifts one by one. If you pass the weekly limit, the app warns you with OVER.',
+    welcomeText: 'Keep track of your baito hours easily.',
     welcomeGuide: 'See how to use',
     installHintIOS: 'iPhone: in Safari tap Share → Add to Home Screen → Add',
     installHintAndroid: 'Android: Chrome menu (⋮) → Install app',
@@ -333,7 +333,7 @@ var I18N = {
       '<h4>1. Adding a shift</h4><ol>' +
       '<li>Open the sheet for the month of the shift (see 4 below).</li>' +
       '<li>Tap <strong>+ Add shift</strong>, or tap the empty row for that date in the table.</li>' +
-      '<li>Pick the <strong>date</strong> yourself — nothing is pre-selected, so a shift never lands on the wrong date. The month stays the sheet month.</li>' +
+      '<li>Pick the <strong>date</strong>. If you opened the form by tapping that date row, the date is already filled in; from the <strong>+ Add shift</strong> button you pick it yourself, so a shift never lands on the wrong date. The month stays the sheet month.</li>' +
       '<li>Pick the <strong>job</strong> — which job this shift belongs to must also be chosen by hand.</li>' +
       '<li>Set <strong>start</strong> and <strong>end</strong> times (24-hour). If the shift ends after midnight, choose end hour 24, 25, 26… — for example 25:00 for 1 a.m.</li>' +
       '<li>Enter the <strong>break</strong> in minutes (0 if none).</li>' +
@@ -374,7 +374,7 @@ var I18N = {
     close: '閉じる',
     installBannerTitle: 'スマホでアプリのように使えます',
     welcomeTitle: '👋 ようこそ！バイト時間計算',
-    welcomeText: 'まず仕事の名前を決め、学校の休みがあれば休暇期間を追加して、シフトを1つずつ追加してください。週の上限を超えるとOVERで知らせます。',
+    welcomeText: 'アルバイトの時間をかんたんに記録できます。',
     welcomeGuide: '使い方を見る',
     installHintIOS: 'iPhone：Safariで共有ボタン → ホーム画面に追加 → 追加',
     installHintAndroid: 'Android：Chromeメニュー（⋮）→ アプリをインストール',
@@ -507,7 +507,7 @@ var I18N = {
       '<h4>1. シフトの追加</h4><ol>' +
       '<li>シフトのある月のシートを開きます（下の4を参照）。</li>' +
       '<li><strong>＋ シフト追加</strong>をタップするか、表のその日付の空行をタップします。</li>' +
-      '<li><strong>日付</strong>は自分で選んでください。最初から選ばれていないので、間違った日付に保存されません。月はシートの月のままです。</li>' +
+      '<li><strong>日付</strong>を選びます。表のその日付の行をタップして開いた場合は日付が入っています。<strong>＋ シフト追加</strong>ボタンから開いた場合は自分で選ぶので、間違った日付に保存されません。月はシートの月のままです。</li>' +
       '<li><strong>仕事</strong>も自分で選んでください。どの仕事のシフトか手で選ぶ必要があります。</li>' +
       '<li><strong>開始</strong>と<strong>終了</strong>の時刻を入れます（24時間制）。深夜を過ぎて終わる場合は終了の時間を24、25、26…から選びます（例：午前1時終了は25:00）。</li>' +
       '<li><strong>休憩</strong>時間を分で入れます（なければ0）。</li>' +
@@ -1376,6 +1376,19 @@ if (typeof document !== 'undefined') {
       $(id).addEventListener('input', updateShiftPreview);
     });
 
+    /* Most frequently used start/end times across all saved shifts. */
+    function frequentTimes() {
+      var starts = {}, ends = {}, bestStart = '18:00', bestEnd = '22:00', bs = 0, be = 0;
+      state.shifts.forEach(function (sh) {
+        starts[sh.start] = (starts[sh.start] || 0) + 1;
+        var e = displayEnd(sh);
+        ends[e] = (ends[e] || 0) + 1;
+      });
+      Object.keys(starts).forEach(function (k) { if (starts[k] > bs) { bs = starts[k]; bestStart = k; } });
+      Object.keys(ends).forEach(function (k) { if (ends[k] > be) { be = ends[k]; bestEnd = k; } });
+      return { start: bestStart, end: bestEnd };
+    }
+
     function openShiftModal(shiftId, presetDate) {
       editingShiftId = shiftId || null;
       fillTimeSelects(); // refresh extended-hour labels in current language
@@ -1413,13 +1426,20 @@ if (typeof document !== 'undefined') {
       } else {
         formYear = viewYear;
         formMonth = viewMonth;
-        // Deliberately no pre-selected date or job for a new shift:
-        // both must be chosen by hand every time (his correction,
-        // 2026-12-29) so nothing is saved on the wrong date/job.
-        fillDaySelect(0);
+        // Date: pre-filled ONLY when he tapped that date's row in the
+        // table (he chose the date by tapping it). From the Add shift
+        // button no date is pre-selected, and the job is never
+        // pre-selected - it must be picked by hand every time
+        // (his corrections, 2026-12-29).
+        fillDaySelect(presetDate ? parseInt(presetDate.slice(8, 10), 10) : 0);
         jobSel.value = '';
-        $('startHour').value = '18'; $('startMin').value = '00';
-        $('endHour').value = '22'; $('endMin').value = '00';
+        // Start/end times default to his most frequently used ones
+        // (e.g. always 18:00-25:00), so he only adjusts when different.
+        var freq = frequentTimes();
+        $('startHour').value = freq.start.split(':')[0];
+        $('startMin').value = freq.start.split(':')[1];
+        $('endHour').value = freq.end.split(':')[0];
+        $('endMin').value = freq.end.split(':')[1];
         $('shiftBreak').value = 0;
       }
       updateShiftPreview();
