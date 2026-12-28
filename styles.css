@@ -59,6 +59,14 @@ input,select{font:inherit}
 .icon-btn.bordered:hover{background:var(--green-soft)}
 
 /* Install banner */
+.welcome-banner{
+  margin:6px auto 0; max-width:1180px; width:calc(100% - 16px);
+  background:#e7f6f0; border:1px solid #b7e3d2; border-radius:var(--radius);
+  padding:8px 10px; display:flex; align-items:center; gap:8px;
+}
+.welcome-banner[hidden]{display:none}
+.welcome-banner-text{display:flex; flex-direction:column; flex:1; min-width:0; font-size:.88rem; line-height:1.35}
+.welcome-banner-text span{color:var(--muted)}
 .install-banner{
   margin:6px auto 0; max-width:1180px; width:calc(100% - 16px);
   background:var(--amber-soft); border:1px solid #f0dcb2; border-radius:var(--radius);

@@ -6,6 +6,7 @@
 var STORAGE_KEY = 'baito-hisab-v1';
 var LANG_KEY = 'baito-lang-v1';
 var ZOOM_KEY = 'baito-zoom-v1';
+var WELCOME_KEY = 'baito-welcome-v1';
 var BACKUP_APP_ID = 'baito-hisab';
 var BACKUP_VERSION = 1;
 var ZOOM_MIN = 0.25;
@@ -21,9 +22,12 @@ var I18N = {
     installApp: 'অ্যাপ ইনস্টল করো',
     install: 'ইনস্টল',
     help: 'সাহায্য',
-    helpAbout: 'সাহায্য ও অ্যাপ সম্পর্কে',
+    helpAbout: 'সাহায্য ও ব্যবহারের নিয়ম (ইউজার ম্যানুয়াল)',
     close: 'বন্ধ করো',
     installBannerTitle: 'ফোনে অ্যাপের মতো ব্যবহার করো',
+    welcomeTitle: '👋 স্বাগতম! বাইতো সময় হিসাব',
+    welcomeText: 'প্রথমে জবের নাম ঠিক করো, স্কুল বন্ধ থাকলে বন্ধের তারিখ যোগ করো, তারপর একে একে শিফট যোগ করো। সপ্তাহের সীমা পেরোলে অ্যাপ নিজেই OVER বলে সতর্ক করবে।',
+    welcomeGuide: 'ব্যবহারের নিয়ম দেখো',
     installHintIOS: 'iPhone-এ: Safari-তে Share বোতাম → Add to Home Screen → Add',
     installHintAndroid: 'Android-এ: Chrome মেনু (⋮) → Install app / অ্যাপ ইনস্টল করুন',
     installHintReady: 'এক চাপেই হোম স্ক্রিনে অ্যাপ বসে যাবে।',
@@ -77,7 +81,7 @@ var I18N = {
     colHours: 'ঘণ্টা',
     col7day: '৭ দিনের মোট',
     footMonthTotal: 'মাসের মোট (সব জব)',
-    tableHint: 'খালি তারিখের সারিতে চাপ দিলে শিফট যোগ হবে, শিফটের সারিতে চাপ দিলে বদলাতে পারবে। <span class="vacation-dot"></span> চিহ্ন মানে বন্ধের দিন। ৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে — যেমন ডিসেম্বরের শেষের শিফট জানুয়ারির প্রথম দিনগুলোর হিসাবে ধরা হয়।',
+    tableHint: 'খালি তারিখের সারিতে চাপ দিলে শিফট যোগ হবে, শিফটের সারিতে চাপ দিলে বদলাতে পারবে। <span class="vacation-dot"></span> চিহ্ন মানে বন্ধের দিন। ৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে, তবে বন্ধ আর সাধারণ সময়ের হিসাব আলাদা — মিশে না। বন্ধের হিসাব শুধু বন্ধের দিনে (সীমা ৪০), আর বন্ধের আগের সাধারণ দিনগুলো বন্ধের পরের সাধারণ দিনের সাথে যুক্ত থাকে (সীমা ২৮) — মাঝখানের বন্ধের দিন বাদ দিয়ে শেষ ৭টা সাধারণ দিন গোনা হয়।',
     breakUnit: 'মি.',
     vacationDay: 'বন্ধের দিন',
     vacationSettings: 'বন্ধ ও সেটিংস',
@@ -119,6 +123,9 @@ var I18N = {
     normalLimitLabel: 'সাধারণ সময়ে সপ্তাহের সীমা (ঘণ্টা)',
     vacationLimitLabel: 'বন্ধের সময়ে সপ্তাহের সীমা (ঘণ্টা)',
     pickDate: 'তারিখ বেছে নাও',
+    pickDayOption: '— তারিখ বেছে নাও —',
+    pickJobOption: '— জব বেছে নাও —',
+    pickJob: 'কোন জব, সেটা বেছে নাও',
     checkTimes: 'সময় ঠিক আছে কিনা দেখো — শেষের সময় শুরুর পরে হতে হবে, আর বিরতি কাজের সময়ের চেয়ে বেশি হতে পারে না',
     shiftSaved: 'শিফট সেভ হয়েছে ✓',
     shiftAdded: 'শিফট যোগ হয়েছে ✓',
@@ -148,23 +155,40 @@ var I18N = {
     hm: '{h} ঘণ্টা {m} মিনিট',
     helpBody:
       '<p><strong>বাইতো সময় হিসাব</strong> — Created by Mohammad Hafiz</p>' +
-      '<p>জাপানে বাইতো করা ছাত্রদের জন্য। মাসের সব শিফট বসালে নিজে নিজেই হিসাব হবে: কোন দিন কত ঘণ্টা, মাসে মোট কত, আর সপ্তাহের সীমা পেরিয়ে গেলে <strong>OVER</strong> সতর্কবার্তা।</p>' +
-      '<h4>নিয়ম</h4><ul>' +
-      '<li>সাধারণ সময়ে: সপ্তাহে সর্বোচ্চ <strong>28 ঘণ্টা</strong></li>' +
-      '<li>স্কুল বন্ধের সময়ে: সপ্তাহে সর্বোচ্চ <strong>40 ঘণ্টা</strong></li>' +
-      '<li>দুইটা বা বেশি জব থাকলে সব জবের ঘণ্টা <strong>মিলিয়ে</strong> হিসাব হয়</li>' +
-      '<li>রাত ১টায় শেষ হওয়া শিফটও ঠিকমতো হিসাব হয়</li>' +
-      '<li>৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে — ডিসেম্বরের শেষ সপ্তাহ আর জানুয়ারির প্রথম দিনগুলো একসাথে হিসাব হয়, তাই দুই শিট মিলিয়ে OVER হলেও ধরা পড়বে</li></ul>' +
-      '<h4>মাসের শিট</h4><p>প্রতিটা মাস আলাদা শিট — টেবিলের উপরের ট্যাবে চাপ দিয়ে ডিসেম্বর, জানুয়ারি এভাবে মাস বদলাও। শিফট যোগ করার সময় শুধু তারিখটা বেছে নিলেই হবে, মাসটা ওই শিটেরই থাকবে।</p>' +
-      '<h4>মাসের PDF সেভ</h4><p>যে মাসের শিট খোলা আছে, টেবিলের উপরের <strong>PDF সেভ করো</strong> বোতামে চাপ দিলে ওই মাসের পুরো হিসাব PDF ফাইল হিসেবে সেভ করা যাবে। iPhone-এ Share স্ক্রিন আসবে, সেখানে <strong>Save to Files</strong> বেছে নাও। Android/ল্যাপটপে PDF ফাইলটা সরাসরি ডাউনলোড হয়ে যাবে।</p>' +
-      '<h4>ব্যাকআপ সেভ ও ফিরিয়ে আনা</h4><p>নিচের <strong>ব্যাকআপ সেভ করো</strong> বোতামে চাপ দিলে তোমার সব হিসাব (শিফট, জব, বন্ধের তারিখ, সেটিংস) একটা ছোট ফাইল হয়ে সেভ হবে। ফাইলটা Google Drive বা অন্য নিরাপদ জায়গায় রেখে দাও। ফোন বদলালে বা ব্রাউজারের ডেটা মুছে গেলে, নতুন ফোনে <strong>ব্যাকআপ ফিরিয়ে আনো</strong> বোতামে চাপ দিয়ে ওই ফাইলটা বেছে দিলেই সব হিসাব ফিরে আসবে। মনে রেখো: <strong>PDF হলো দেখার/দেখানোর জন্য, আর ব্যাকআপ ফাইল হলো হিসাব ফিরিয়ে আনার জন্য।</strong></p>' +
-      '<h4>ফোনে ইনস্টল</h4>' +
-      '<p><strong>Android:</strong> লিংকটা Chrome-এ খুলো → উপরের "অ্যাপ ইনস্টল করো" বোতামে চাপ দাও। বোতাম না এলে Chrome-এর মেনু (⋮) → "Install app / অ্যাপ ইনস্টল করুন"।</p>' +
-      '<p><strong>iPhone:</strong> লিংকটা Safari-তে খুলো → নিচের <strong>Share</strong> বোতাম → <strong>Add to Home Screen</strong> → <strong>Add</strong>। হোম স্ক্রিনে অ্যাপের আইকন বসে যাবে।</p>' +
-      '<p>Play Store বা App Store লাগবে না। ইনস্টলের পর ইন্টারনেট ছাড়াও চলবে।</p>' +
+      '<p>জাপানে বাইতো করা ছাত্রদের জন্য। শিফট বসালেই হিসাব নিজে নিজে হবে: কোন দিন কত ঘণ্টা, মাসে মোট কত, আর সপ্তাহের সীমা পেরোলে <strong>OVER</strong> সতর্কবার্তা। নিচে প্রতিটা অপশন দিয়ে কী করতে হয়, ধাপে ধাপে দেওয়া আছে।</p>' +
+      '<h4>১. শিফট যোগ করা</h4><ol>' +
+      '<li>যে মাসে শিফট, সেই মাসের শিট খোলো (নিচের ৪ নম্বর দেখো)।</li>' +
+      '<li><strong>＋ শিফট যোগ করো</strong> বোতামে চাপ দাও, অথবা টেবিলে ওই তারিখের খালি সারিতে চাপ দাও।</li>' +
+      '<li><strong>তারিখ</strong> নিজে বেছে নাও — আগে থেকে কিছু সিলেক্ট থাকে না, যাতে ভুল তারিখে সেভ না হয়। মাসটা শিটের মাসই থাকবে।</li>' +
+      '<li><strong>জব</strong> বেছে নাও — কোন জবের শিফট, সেটাও নিজে সিলেক্ট করতে হবে।</li>' +
+      '<li><strong>শুরু</strong> আর <strong>শেষ</strong> সময় বসাও (২৪ ঘণ্টার হিসাবে)। রাত পেরিয়ে শেষ হলে শেষের ঘণ্টায় 24, 25, 26… বেছে নাও — যেমন রাত ১টায় শেষ হলে 25:00।</li>' +
+      '<li><strong>বিরতি</strong> কত মিনিট ছিল বসাও (না থাকলে 0)।</li>' +
+      '<li>নিচে মোট ঘণ্টা দেখে <strong>সেভ</strong> চাপো। তারিখ বা জব বেছে না নিলে সেভ হবে না, মনে করিয়ে দেবে।</li></ol>' +
+      '<h4>২. শিফট বদলানো বা মোছা</h4><p>টেবিলে শিফটের সারিতে চাপ দিলেই ওই শিফট খুলবে। বদলে <strong>সেভ</strong> চাপো, আর মুছতে চাইলে নিচের <strong>মুছে ফেলো</strong> বোতাম।</p>' +
+      '<h4>৩. জব যোগ করা ও বদলানো</h4><p>একাধিক জব থাকলে <strong>＋ জব যোগ করো</strong> চাপ দিয়ে নতুন জব বানাও, নাম আর রং বেছে নাও। জবের নামে চাপ দিলে নাম/রং বদলানো যায়। মনে রেখো: সপ্তাহের সীমা <strong>সব জবের ঘণ্টা মিলিয়ে</strong> হিসাব হয়, আলাদা আলাদা নয়।</p>' +
+      '<h4>৪. মাসের শিট ও জুম</h4><p>প্রতিটা মাস আলাদা শিট — টেবিলের উপরের ট্যাবে চাপ দিয়ে মাস বদলাও, অথবা ◀ ▶ বোতামে আগের/পরের মাসে যাও। টেবিল বড়-ছোট করতে <strong>＋ / −</strong> জুম বোতাম, আর পুরো সারি এক লাইনে দেখতে <strong>ফিট</strong> বোতাম।</p>' +
+      '<h4>৫. বন্ধের সময় যোগ করা</h4><ol>' +
+      '<li>নিচের <strong>বন্ধ ও সেটিংস</strong> অংশে <strong>＋ বন্ধ যোগ করো</strong> চাপো।</li>' +
+      '<li>স্কুল বন্ধের <strong>শুরুর তারিখ</strong> আর <strong>শেষের তারিখ</strong> বসিয়ে সেভ করো। বন্ধ মাস পেরিয়েও হতে পারে (যেমন ২৪ ডিসেম্বর–৫ জানুয়ারি)।</li>' +
+      '<li>বন্ধের দিনগুলো টেবিলে ছোট্ট চিহ্ন দিয়ে দেখানো হয়।</li></ol>' +
+      '<h4>৬. সীমার নিয়ম (সবচেয়ে জরুরি)</h4><ul>' +
+      '<li>সাধারণ সময়ে: সপ্তাহে সর্বোচ্চ <strong>28 ঘণ্টা</strong>। স্কুল বন্ধের সময়ে: সপ্তাহে সর্বোচ্চ <strong>40 ঘণ্টা</strong>।</li>' +
+      '<li>বন্ধ আর সাধারণ সময়ের হিসাব <strong>আলাদা, মিশে না</strong> — বন্ধের ৪০ ঘণ্টার হিসাব শুধু বন্ধের দিনগুলোর মধ্যে।</li>' +
+      '<li>বন্ধের <strong>আগের</strong> সাধারণ দিনগুলো বন্ধের <strong>পরের</strong> সাধারণ দিনের সাথে <strong>যুক্ত</strong> থাকে — মাঝখানের বন্ধের দিন বাদ দিয়ে শেষ ৭টা সাধারণ দিন গোনা হয়। তাই বন্ধের আগে বেশি কাজ করে থাকলে, বন্ধ শেষের প্রথম দিনেই OVER হতে পারে।</li>' +
+      '<li>৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে।</li>' +
+      '<li>উপরে <strong>শেষ ৭ দিন</strong> আর <strong>অবস্থা</strong> দেখায় আজকের হিসাব: SAFE মানে সীমার ভেতরে, OVER মানে পেরিয়ে গেছো। টেবিলের প্রতিটা সারিতেও ওই দিন পর্যন্ত ৭ দিনের মোট ও অবস্থা থাকে।</li></ul>' +
+      '<h4>৭. মাসের PDF সেভ</h4><p>যে মাসের শিট খোলা আছে, টেবিলের উপরের <strong>PDF সেভ করো</strong> বোতামে চাপ দিলে ওই মাসের পুরো হিসাব এক পেজের PDF হয়ে সেভ হবে — শিক্ষককে দেখানোর জন্য ভালো। iPhone-এ Share স্ক্রিন আসবে, <strong>Save to Files</strong> বেছে নাও। Android/ল্যাপটপে সরাসরি ডাউনলোড হবে।</p>' +
+      '<h4>৮. ব্যাকআপ সেভ ও ফিরিয়ে আনা</h4><p>নিচের <strong>ব্যাকআপ সেভ করো</strong> চাপলে সব হিসাব (শিফট, জব, বন্ধ, সেটিংস) একটা ছোট ফাইল হয়ে সেভ হবে — Google Drive-এর মতো নিরাপদ জায়গায় রেখে দাও। ফোন বদলালে নতুন ফোনে <strong>ব্যাকআপ ফিরিয়ে আনো</strong> চাপ দিয়ে ওই ফাইল বেছে দিলেই সব ফিরে আসবে। মনে রেখো: <strong>PDF দেখার/দেখানোর জন্য, ব্যাকআপ ফাইল হিসাব ফিরিয়ে আনার জন্য।</strong></p>' +
+      '<h4>৯. ভাষা বদলানো</h4><p>উপরে <strong>বাংলা | English | 日本語</strong> থেকে পছন্দের ভাষা বেছে নাও। ভাষা বদলালে হিসাবের কিছুই বদলায় না।</p>' +
+      '<h4>১০. সব মুছে নতুন করে শুরু</h4><p>সেটিংসের নিচে <strong>সব ডেটা মুছে ফেলো</strong> আছে। চাপলে সব শিফট, জব আর বন্ধ মুছে অ্যাপ একদম নতুন হয়ে যাবে — ফিরিয়ে আনা যাবে না, তাই আগে ব্যাকআপ সেভ করে নিও।</p>' +
+      '<h4>১১. ফোনে ইনস্টল</h4>' +
+      '<p><strong>Android:</strong> লিংক Chrome-এ খুলো → "অ্যাপ ইনস্টল করো" বোতাম। বোতাম না এলে Chrome মেনু (⋮) → "Install app"।</p>' +
+      '<p><strong>iPhone:</strong> লিংক Safari-তে খুলো → <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>।</p>' +
+      '<p>Play Store/App Store লাগবে না। ইনস্টলের পর ইন্টারনেট ছাড়াও চলবে।</p>' +
+      '<h4>১২. সেটিংস (⚙️ বোতাম)</h4><p>নিচের <strong>বন্ধ ও সেটিংস</strong> অংশে <strong>⚙️ সেটিংস</strong> বোতাম আছে। ওখানে সাধারণ সময়ের সীমা (সাধারণত 28) আর বন্ধের সময়ের সীমা (সাধারণত 40) বদলানো যায় — স্কুলের নিয়ম আলাদা হলে শুধু তখনই বদলাও, না হলে যেমন আছে তেমনই রাখো। একই অংশে ব্যাকআপ সেভ/ফিরিয়ে আনা আর সব ডেটা মোছার অপশনও আছে।</p>' +
+      '<h4>প্রথমবার ব্যবহারের সঠিক ক্রম</h4><ol><li>ভাষা বেছে নাও।</li><li>নিজের জবের নাম ঠিক করো, দরকার হলে আরেকটা জব যোগ করো।</li><li>স্কুল বন্ধের তারিখ জানা থাকলে বন্ধ যোগ করো।</li><li>এবার একে একে শিফট যোগ করো — প্রতিবার তারিখ আর জব নিজে বেছে নিয়ে।</li><li>উপরে শেষ ৭ দিন আর SAFE/OVER দেখে নাও।</li><li>মাঝে মাঝে ব্যাকআপ সেভ করে Google Drive-এ রেখে দাও।</li></ol>' +
       '<h4>তোমার ডেটা</h4>' +
-      '<p>সব হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই সেভ থাকে। অন্য কেউ দেখতে পারে না। ফোন বদলালে বা ব্রাউজারের ডেটা মুছলে হিসাবও মুছে যাবে, তাই মাঝে মাঝে ব্যাকআপ সেভ করে রেখে দিও।</p>' +
-      '<p>শুধু কয়জন অ্যাপটা খুললো, সেই সংখ্যাটা বেনামে গোনা হয় — কারো নাম, অ্যাকাউন্ট বা শিফটের হিসাব কোথাও পাঠানো হয় না। তোমার শিফট শুধু তোমার ডিভাইসেই থাকে।</p>'
+      '<p>সব হিসাব শুধু তোমার নিজের ফোন/ব্রাউজারেই সেভ থাকে, অন্য কেউ দেখতে পারে না। ফোন বদলালে বা ব্রাউজারের ডেটা মুছলে হিসাবও মুছবে — তাই মাঝে মাঝে ব্যাকআপ সেভ করে রেখো। শুধু কয়জন অ্যাপটা খুললো সেই সংখ্যাটা বেনামে গোনা হয়; কারো নাম, অ্যাকাউন্ট বা শিফট কোথাও পাঠানো হয় না।</p>'
   },
   en: {
     appTitle: 'Baito Hours Calculator',
@@ -172,9 +196,12 @@ var I18N = {
     installApp: 'Install app',
     install: 'Install',
     help: 'Help',
-    helpAbout: 'Help & About',
+    helpAbout: 'Help & User Manual',
     close: 'Close',
     installBannerTitle: 'Use it like an app on your phone',
+    welcomeTitle: '👋 Welcome! Baito Hours Calculator',
+    welcomeText: 'First set your job name, add your school vacation dates if any, then add shifts one by one. If you pass the weekly limit, the app warns you with OVER.',
+    welcomeGuide: 'See how to use',
     installHintIOS: 'iPhone: in Safari tap Share → Add to Home Screen → Add',
     installHintAndroid: 'Android: Chrome menu (⋮) → Install app',
     installHintReady: 'One tap puts the app on your home screen.',
@@ -228,7 +255,7 @@ var I18N = {
     colHours: 'Hours',
     col7day: '7-day total',
     footMonthTotal: 'Month total (all jobs)',
-    tableHint: 'Tap an empty date row to add a shift; tap a shift row to edit it. <span class="vacation-dot"></span> marks a vacation day. The 7-day total stays connected across months and years — late-December shifts count in early January.',
+    tableHint: 'Tap an empty date row to add a shift; tap a shift row to edit it. <span class="vacation-dot"></span> marks a vacation day. The 7-day total stays connected across months and years, but vacation and normal periods are counted separately and never mix: vacation days count only among themselves (limit 40), while normal days before a vacation connect to normal days after it (limit 28) — the last 7 normal days are counted, skipping the vacation days in between.',
     breakUnit: 'min',
     vacationDay: 'Vacation day',
     vacationSettings: 'Vacation & settings',
@@ -270,6 +297,9 @@ var I18N = {
     normalLimitLabel: 'Normal weekly limit (hours)',
     vacationLimitLabel: 'Vacation weekly limit (hours)',
     pickDate: 'Pick a date',
+    pickDayOption: '— Pick a date —',
+    pickJobOption: '— Pick a job —',
+    pickJob: 'Pick which job this is',
     checkTimes: 'Check the times — the end must be after the start, and the break cannot be longer than the shift',
     shiftSaved: 'Shift saved ✓',
     shiftAdded: 'Shift added ✓',
@@ -299,23 +329,40 @@ var I18N = {
     hm: '{h}h {m}m',
     helpBody:
       '<p><strong>Baito Hours Calculator</strong> — Created by Mohammad Hafiz</p>' +
-      '<p>For students working part-time (baito) in Japan. Enter all your shifts for the month and it calculates automatically: hours per day, the monthly total, and an <strong>OVER</strong> warning if you pass the weekly limit.</p>' +
-      '<h4>Rules</h4><ul>' +
-      '<li>Normal periods: max <strong>28 hours</strong> per week</li>' +
-      '<li>School holidays: max <strong>40 hours</strong> per week</li>' +
-      '<li>With two or more jobs, all jobs are counted <strong>combined</strong></li>' +
-      '<li>Shifts ending at 1 a.m. are calculated correctly</li>' +
-      '<li>The 7-day total stays connected across months and years — the last week of December and the first days of January are counted together, so an OVER across two sheets is still caught</li></ul>' +
-      '<h4>Month sheets</h4><p>Each month is its own sheet — tap the tabs above the table to switch between December, January, and so on. When adding a shift, just pick the day; the month stays as that sheet.</p>' +
-      '<h4>Save the month as PDF</h4><p>Tap the <strong>Save PDF</strong> button above the table to save the open month sheet as a PDF file. On iPhone a share screen appears — choose <strong>Save to Files</strong>. On Android/laptop the PDF file downloads directly.</p>' +
-      '<h4>Backup save &amp; restore</h4><p>Tap <strong>Save backup</strong> below to save all your records (shifts, jobs, vacations, settings) as one small file. Keep that file somewhere safe, like Google Drive. If you change phones or your browser data is cleared, tap <strong>Restore backup</strong> on the new phone and choose that file — all your records come back. Remember: <strong>the PDF is for viewing/showing, the backup file is for restoring.</strong></p>' +
-      '<h4>Install on your phone</h4>' +
-      '<p><strong>Android:</strong> open the link in Chrome → tap the "Install app" button at the top. If no button appears, use the Chrome menu (⋮) → "Install app".</p>' +
-      '<p><strong>iPhone:</strong> open the link in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>. The app icon appears on your home screen.</p>' +
-      '<p>No Play Store or App Store needed. After installing, it works offline too.</p>' +
+      '<p>For students working part-time (baito) in Japan. Enter your shifts and it calculates automatically: hours per day, the monthly total, and an <strong>OVER</strong> warning if you pass the weekly limit. Below is what every option does, step by step.</p>' +
+      '<h4>1. Adding a shift</h4><ol>' +
+      '<li>Open the sheet for the month of the shift (see 4 below).</li>' +
+      '<li>Tap <strong>+ Add shift</strong>, or tap the empty row for that date in the table.</li>' +
+      '<li>Pick the <strong>date</strong> yourself — nothing is pre-selected, so a shift never lands on the wrong date. The month stays the sheet month.</li>' +
+      '<li>Pick the <strong>job</strong> — which job this shift belongs to must also be chosen by hand.</li>' +
+      '<li>Set <strong>start</strong> and <strong>end</strong> times (24-hour). If the shift ends after midnight, choose end hour 24, 25, 26… — for example 25:00 for 1 a.m.</li>' +
+      '<li>Enter the <strong>break</strong> in minutes (0 if none).</li>' +
+      '<li>Check the total at the bottom and tap <strong>Save</strong>. If date or job is not picked, it will remind you instead of saving.</li></ol>' +
+      '<h4>2. Editing or deleting a shift</h4><p>Tap a shift row in the table to open it. Change it and tap <strong>Save</strong>, or use the <strong>Delete</strong> button at the bottom to remove it.</p>' +
+      '<h4>3. Adding and editing jobs</h4><p>With more than one job, tap <strong>+ Add job</strong> and choose a name and color. Tap a job name to change its name/color. Remember: the weekly limit is calculated across <strong>all jobs combined</strong>, never per job.</p>' +
+      '<h4>4. Month sheets and zoom</h4><p>Each month is its own sheet — tap the tabs above the table to change month, or use ◀ ▶ for previous/next month. Use <strong>+ / −</strong> to zoom the table, and <strong>Fit</strong> to see a full row on one line.</p>' +
+      '<h4>5. Adding a vacation period</h4><ol>' +
+      '<li>In <strong>Vacation &amp; settings</strong> below, tap <strong>+ Add vacation</strong>.</li>' +
+      '<li>Enter the school holiday <strong>start</strong> and <strong>end</strong> dates and save. A vacation can span months (e.g. 24 Dec – 5 Jan).</li>' +
+      '<li>Vacation days are marked with a small dot in the table.</li></ol>' +
+      '<h4>6. The limit rules (most important)</h4><ul>' +
+      '<li>Normal periods: max <strong>28 hours</strong> a week. School vacation: max <strong>40 hours</strong> a week.</li>' +
+      '<li>Vacation and normal periods are counted <strong>separately and never mix</strong> — the 40-hour count covers vacation days only.</li>' +
+      '<li>Normal days <strong>before</strong> a vacation <strong>connect</strong> to normal days <strong>after</strong> it — the last 7 normal days are counted, skipping the vacation days in between. So heavy work before a vacation can make the first day after it OVER.</li>' +
+      '<li>The 7-day count stays connected across months and years.</li>' +
+      '<li>At the top, <strong>Last 7 days</strong> and <strong>Status</strong> show today: SAFE means within the limit, OVER means past it. Every table row also shows the 7-day total and status up to that day.</li></ul>' +
+      '<h4>7. Saving the month as PDF</h4><p>Tap <strong>Save PDF</strong> above the table and the open month becomes a one-page PDF — handy for showing a teacher. On iPhone a Share screen appears; choose <strong>Save to Files</strong>. On Android/laptop it downloads directly.</p>' +
+      '<h4>8. Backup save &amp; restore</h4><p><strong>Save backup</strong> below saves all your records (shifts, jobs, vacations, settings) as one small file — keep it somewhere safe like Google Drive. On a new phone, tap <strong>Restore backup</strong> and choose that file to get everything back. Remember: <strong>the PDF is for viewing/showing, the backup file is for restoring.</strong></p>' +
+      '<h4>9. Changing language</h4><p>Choose <strong>বাংলা | English | 日本語</strong> at the top. Changing language never changes your records.</p>' +
+      '<h4>10. Deleting everything</h4><p><strong>Delete all data</strong> in settings removes all shifts, jobs and vacations and starts fresh. It cannot be undone, so save a backup first.</p>' +
+      '<h4>11. Installing on your phone</h4>' +
+      '<p><strong>Android:</strong> open the link in Chrome → "Install app" button, or Chrome menu (⋮) → "Install app".</p>' +
+      '<p><strong>iPhone:</strong> open the link in Safari → <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</p>' +
+      '<p>No Play Store/App Store needed. After installing it works without internet too.</p>' +
+      '<h4>12. Settings (⚙️ button)</h4><p>The <strong>⚙️ Settings</strong> button is in <strong>Vacation &amp; settings</strong> below. There you can change the normal weekly limit (usually 28) and vacation limit (usually 40) — only change them if your school rule differs, otherwise leave them as they are. Backup save/restore and delete-all are in the same section.</p>' +
+      '<h4>Right order for first use</h4><ol><li>Pick your language.</li><li>Set your job name, add another job if needed.</li><li>Add your school vacation dates if you know them.</li><li>Add shifts one by one — picking date and job yourself each time.</li><li>Check Last 7 days and SAFE/OVER at the top.</li><li>Save a backup to Google Drive now and then.</li></ol>' +
       '<h4>Your data</h4>' +
-      '<p>All records are saved only on your own phone/browser. Nobody else can see them. If you change phones or clear browser data, the records are erased too, so save a backup now and then.</p>' +
-      '<p>Only how many people opened the app is counted, anonymously — no name, account, or shift data is sent anywhere. Your shifts stay on your device.</p>'
+      '<p>All records stay only on your own phone/browser; nobody else can see them. Changing phones or clearing browser data erases them, so save a backup now and then. Only how many people opened the app is counted anonymously; no names, accounts or shifts are ever sent anywhere.</p>'
   },
   ja: {
     appTitle: 'バイト時間計算',
@@ -323,9 +370,12 @@ var I18N = {
     installApp: 'アプリをインストール',
     install: 'インストール',
     help: 'ヘルプ',
-    helpAbout: 'ヘルプ・このアプリについて',
+    helpAbout: 'ヘルプと使い方（ユーザーマニュアル）',
     close: '閉じる',
     installBannerTitle: 'スマホでアプリのように使えます',
+    welcomeTitle: '👋 ようこそ！バイト時間計算',
+    welcomeText: 'まず仕事の名前を決め、学校の休みがあれば休暇期間を追加して、シフトを1つずつ追加してください。週の上限を超えるとOVERで知らせます。',
+    welcomeGuide: '使い方を見る',
     installHintIOS: 'iPhone：Safariで共有ボタン → ホーム画面に追加 → 追加',
     installHintAndroid: 'Android：Chromeメニュー（⋮）→ アプリをインストール',
     installHintReady: 'ワンタップでホーム画面にアプリが追加されます。',
@@ -379,7 +429,7 @@ var I18N = {
     colHours: '時間',
     col7day: '7日間合計',
     footMonthTotal: '今月の合計（全ての仕事）',
-    tableHint: '空の日付の行をタップするとシフトを追加、シフトの行をタップすると編集できます。<span class="vacation-dot"></span> は休暇日です。7日間合計は月や年をまたいでもつながっています（12月末のシフトは1月初めの計算に入ります）。',
+    tableHint: '空の日付の行をタップするとシフトを追加、シフトの行をタップすると編集できます。<span class="vacation-dot"></span> は休暇日です。7日間合計は月や年をまたいでもつながっていますが、休暇期間と通常期間は別々に計算され、混ざりません。休暇日は休暇日同士だけで計算され（上限40時間）、休暇前の通常日は休暇後の通常日とつながります（上限28時間）。間の休暇日を除いた直近の通常日7日分を数えます。',
     breakUnit: '分',
     vacationDay: '休暇日',
     vacationSettings: '休暇期間と設定',
@@ -421,6 +471,9 @@ var I18N = {
     normalLimitLabel: '通常期間の週の上限（時間）',
     vacationLimitLabel: '休暇期間の週の上限（時間）',
     pickDate: '日付を選んでください',
+    pickDayOption: '— 日付を選んでください —',
+    pickJobOption: '— 仕事を選んでください —',
+    pickJob: 'どの仕事か選んでください',
     checkTimes: '時間を確認してください。終了は開始より後で、休憩は勤務時間より短くしてください',
     shiftSaved: 'シフトを保存しました ✓',
     shiftAdded: 'シフトを追加しました ✓',
@@ -450,23 +503,40 @@ var I18N = {
     hm: '{h}時間{m}分',
     helpBody:
       '<p><strong>バイト時間計算</strong> — Created by Mohammad Hafiz</p>' +
-      '<p>日本でアルバイトをする留学生のためのアプリです。1か月のシフトを入力すると、1日ごとの時間、月の合計、そして週の上限を超えたときの <strong>OVER</strong> 警告が自動で計算されます。</p>' +
-      '<h4>ルール</h4><ul>' +
-      '<li>通常期間：週に最大 <strong>28時間</strong></li>' +
-      '<li>学校の休暇期間：週に最大 <strong>40時間</strong></li>' +
-      '<li>仕事が2つ以上ある場合は、すべて<strong>合計</strong>して計算します</li>' +
-      '<li>深夜1時に終わるシフトも正しく計算できます</li>' +
-      '<li>7日間合計は月や年をまたいでもつながっています。12月の最後の週と1月初めの日は一緒に計算されるので、2つのシートにまたがってOVERになっても分かります</li></ul>' +
-      '<h4>月別シート</h4><p>月ごとにシートが分かれています。表の上のタブをタップして12月、1月など月を切り替えてください。シフトを追加するときは日だけ選べば大丈夫です。月はそのシートのままです。</p>' +
-      '<h4>月シートをPDF保存</h4><p>表の上の<strong>PDF保存</strong>ボタンをタップすると、開いている月のシートをPDFファイルとして保存できます。iPhoneでは共有画面が開くので<strong>「ファイルに保存」</strong>を選んでください。Android／パソコンではPDFファイルが直接ダウンロードされます。</p>' +
-      '<h4>バックアップ保存と復元</h4><p>下の<strong>バックアップ保存</strong>ボタンをタップすると、すべての記録（シフト・仕事・休暇期間・設定）が1つの小さなファイルとして保存されます。そのファイルはGoogle Driveなど安全な場所に保管してください。機種変更やブラウザのデータ削除のあとは、新しいスマホで<strong>バックアップ復元</strong>をタップしてそのファイルを選ぶと、すべての記録が戻ります。<strong>PDFは見る・見せるため、バックアップファイルは記録を戻すため</strong>です。</p>' +
-      '<h4>スマホにインストール</h4>' +
-      '<p><strong>Android：</strong>リンクをChromeで開く → 上の「アプリをインストール」ボタンをタップ。ボタンが出ない場合はChromeメニュー（⋮）→「アプリをインストール」。</p>' +
-      '<p><strong>iPhone：</strong>リンクをSafariで開く → <strong>共有</strong>ボタン → <strong>ホーム画面に追加</strong> → <strong>追加</strong>。ホーム画面にアイコンが表示されます。</p>' +
-      '<p>Play StoreやApp Storeは不要です。インストール後はオフラインでも使えます。</p>' +
+      '<p>日本でアルバイトをする留学生のためのアプリです。シフトを入力すると、1日ごとの時間、月の合計、そして週の上限を超えたときの <strong>OVER</strong> 警告が自動で計算されます。以下、各機能の使い方を順番に説明します。</p>' +
+      '<h4>1. シフトの追加</h4><ol>' +
+      '<li>シフトのある月のシートを開きます（下の4を参照）。</li>' +
+      '<li><strong>＋ シフト追加</strong>をタップするか、表のその日付の空行をタップします。</li>' +
+      '<li><strong>日付</strong>は自分で選んでください。最初から選ばれていないので、間違った日付に保存されません。月はシートの月のままです。</li>' +
+      '<li><strong>仕事</strong>も自分で選んでください。どの仕事のシフトか手で選ぶ必要があります。</li>' +
+      '<li><strong>開始</strong>と<strong>終了</strong>の時刻を入れます（24時間制）。深夜を過ぎて終わる場合は終了の時間を24、25、26…から選びます（例：午前1時終了は25:00）。</li>' +
+      '<li><strong>休憩</strong>時間を分で入れます（なければ0）。</li>' +
+      '<li>下の合計を確認して<strong>保存</strong>をタップします。日付や仕事が選ばれていないと、保存されずに知らせます。</li></ol>' +
+      '<h4>2. シフトの編集・削除</h4><p>表のシフト行をタップすると開きます。直して<strong>保存</strong>、消す場合は下の<strong>削除</strong>ボタンを使います。</p>' +
+      '<h4>3. 仕事の追加・編集</h4><p>仕事が複数ある場合は<strong>＋ 仕事を追加</strong>で名前と色を選んで作ります。仕事名をタップすると名前・色を変えられます。週の上限は<strong>すべての仕事の合計</strong>で計算されます。</p>' +
+      '<h4>4. 月シートとズーム</h4><p>月ごとにシートが分かれています。表の上のタブで月を変えるか、◀ ▶で前月・翌月へ移動します。<strong>＋ / −</strong>で表を拡大・縮小、<strong>フィット</strong>で1行を1列に収めます。</p>' +
+      '<h4>5. 休暇期間の追加</h4><ol>' +
+      '<li>下の<strong>休暇期間と設定</strong>で<strong>＋ 休暇期間を追加</strong>をタップします。</li>' +
+      '<li>学校の休みの<strong>開始日</strong>と<strong>終了日</strong>を入れて保存します。月をまたいでも大丈夫です（例：12月24日〜1月5日）。</li>' +
+      '<li>休暇日は表に小さな印で表示されます。</li></ol>' +
+      '<h4>6. 上限のルール（一番大切）</h4><ul>' +
+      '<li>通常期間は週<strong>28時間</strong>まで、学校の休暇期間は週<strong>40時間</strong>までです。</li>' +
+      '<li>休暇期間と通常期間は<strong>別々に計算され、混ざりません</strong>。40時間の計算は休暇日だけが対象です。</li>' +
+      '<li>休暇<strong>前</strong>の通常日は休暇<strong>後</strong>の通常日と<strong>つながります</strong>。間の休暇日を除いた直近の通常日7日分を数えるので、休暇前に働きすぎると休暇明け初日にOVERになることがあります。</li>' +
+      '<li>7日間の計算は月や年をまたいでもつながっています。</li>' +
+      '<li>上の<strong>直近7日間</strong>と<strong>状態</strong>は今日の計算です。SAFEは上限以内、OVERは超過です。表の各行にもその日までの7日間合計と状態が表示されます。</li></ul>' +
+      '<h4>7. 月のPDF保存</h4><p>表の上の<strong>PDFを保存</strong>をタップすると、開いている月が1ページのPDFになります。先生に見せるのに便利です。iPhoneでは共有画面で<strong>ファイルに保存</strong>を選びます。Android・パソコンでは直接ダウンロードされます。</p>' +
+      '<h4>8. バックアップ保存と復元</h4><p>下の<strong>バックアップを保存</strong>で、すべての記録（シフト、仕事、休暇期間、設定）が小さなファイルになります。Google Driveなど安全な場所に置いてください。新しいスマホでは<strong>バックアップを復元</strong>でそのファイルを選ぶと全部戻ります。<strong>PDFは見る・見せるため、バックアップは記録を戻すため</strong>です。</p>' +
+      '<h4>9. 言語の変更</h4><p>上の<strong>বাংলা | English | 日本語</strong>から選びます。言語を変えても記録は変わりません。</p>' +
+      '<h4>10. すべて削除</h4><p>設定の<strong>すべてのデータを削除</strong>で、シフト・仕事・休暇期間がすべて消えて最初からになります。戻せないので、先にバックアップを保存してください。</p>' +
+      '<h4>11. スマホへのインストール</h4>' +
+      '<p><strong>Android：</strong>Chromeでリンクを開く →「アプリをインストール」、またはChromeメニュー（⋮）→「アプリをインストール」。</p>' +
+      '<p><strong>iPhone：</strong>Safariでリンクを開く → <strong>共有</strong> → <strong>ホーム画面に追加</strong> → <strong>追加</strong>。</p>' +
+      '<p>Play StoreやApp Storeは不要です。インストール後はインターネットなしでも使えます。</p>' +
+      '<h4>12. 設定（⚙️ボタン）</h4><p><strong>⚙️ 設定</strong>ボタンは下の<strong>休暇期間と設定</strong>の中にあります。通常期間の上限（通常28時間）と休暇期間の上限（通常40時間）を変えられます。学校のルールが違う場合だけ変え、それ以外はそのままにしてください。バックアップ保存・復元と全データ削除も同じ場所にあります。</p>' +
+      '<h4>初めて使うときの順番</h4><ol><li>言語を選びます。</li><li>仕事の名前を決め、必要なら仕事を追加します。</li><li>学校の休みの日付が分かれば休暇期間を追加します。</li><li>シフトを1つずつ追加します（毎回、日付と仕事を自分で選びます）。</li><li>上の直近7日間とSAFE/OVERを確認します。</li><li>ときどきバックアップをGoogle Driveに保存します。</li></ol>' +
       '<h4>あなたのデータ</h4>' +
-      '<p>記録は自分のスマホ／ブラウザにだけ保存されます。他の人は見ることができません。機種変更やブラウザのデータ削除で記録も消えるので、ときどきバックアップを保存しておきましょう。</p>' +
-      '<p>アプリを開いた人数だけを匿名で数えています。名前・アカウント・シフトの記録がどこかに送られることはありません。シフトは自分の端末の中だけにあります。</p>'
+      '<p>記録は自分のスマホ・ブラウザの中だけに保存され、他の人には見えません。機種変更やブラウザデータの削除で消えるので、ときどきバックアップを保存してください。アプリを開いた人数だけが匿名で数えられ、名前・アカウント・シフトが送られることはありません。</p>'
   }
 };
 
@@ -550,21 +620,38 @@ function limitForDate(dateStr, state) {
     : state.settings.normalLimit;
 }
 
-/* Rolling total of worked minutes for the 7 days ending on dateStr (inclusive). */
-function rolling7Minutes(dateStr, shifts) {
-  var from = addDays(dateStr, -6);
+/* Rolling total over the last 7 days OF THE SAME PERIOD TYPE ending on
+   dateStr. Vacation and normal days never mix, but each type connects
+   across the other: normal days before a vacation join up with normal
+   days after it (vacation days in between are skipped), and vacation
+   days count only among themselves.
+   E.g. vacation 24 Dec-5 Jan: on 6 Jan (normal) the 7 normal days are
+   6 Jan plus 17-23 Dec, so pre-vacation hours still count toward the
+   28h limit; on 26 Dec the count is vacation days 24-26 Dec only,
+   against the 40h limit. */
+function rolling7Minutes(dateStr, shifts, vacations) {
+  var vac = vacations ? isVacationDay(dateStr, vacations) : false;
+  var days = {};
+  var d = dateStr, collected = 0, guard = 0;
+  while (collected < 7 && guard < 3660) {
+    if (!vacations || isVacationDay(d, vacations) === vac) {
+      days[d] = true;
+      collected++;
+    }
+    d = addDays(d, -1);
+    guard++;
+  }
   var total = 0;
   for (var i = 0; i < shifts.length; i++) {
-    var sh = shifts[i];
-    if (sh.date >= from && sh.date <= dateStr) {
-      total += shiftMinutes(sh.start, sh.end, sh.breakMin);
+    if (days[shifts[i].date]) {
+      total += shiftMinutes(shifts[i].start, shifts[i].end, shifts[i].breakMin);
     }
   }
   return total;
 }
 
 function isOver(dateStr, state) {
-  return rolling7Minutes(dateStr, state.shifts) > limitForDate(dateStr, state) * 60;
+  return rolling7Minutes(dateStr, state.shifts, state.vacations) > limitForDate(dateStr, state) * 60;
 }
 
 /* ---------- Backup export / import (pure, unit-testable) ---------- */
@@ -1014,7 +1101,7 @@ if (typeof document !== 'undefined') {
       $('monthTotalSub').textContent = formatDecimal(monthMin) + ' · ' + t('shiftsCount', { n: monthShifts.length });
 
       var todayStr = toDateStr(new Date());
-      var weekMin = rolling7Minutes(todayStr, state.shifts);
+      var weekMin = rolling7Minutes(todayStr, state.shifts, state.vacations);
       var limit = limitForDate(todayStr, state);
       var vac = isVacationDay(todayStr, state.vacations);
       $('weekTotalValue').textContent = formatDecimal(weekMin);
@@ -1077,7 +1164,7 @@ if (typeof document !== 'undefined') {
         var dayShifts = (byDate[dateStr] || []).slice().sort(function (a, b) {
           return a.start < b.start ? -1 : 1;
         });
-        var rollMin = rolling7Minutes(dateStr, state.shifts);
+        var rollMin = rolling7Minutes(dateStr, state.shifts, state.vacations);
         var limit = limitForDate(dateStr, state);
         var over = rollMin > limit * 60;
         var vac = isVacationDay(dateStr, state.vacations);
@@ -1236,12 +1323,20 @@ if (typeof document !== 'undefined') {
 
     function fillDaySelect(selectedDay) {
       var daysInMonth = new Date(formYear, formMonth + 1, 0).getDate();
-      var day = Math.min(Math.max(1, selectedDay || 1), daysInMonth);
+      var day = selectedDay ? Math.min(Math.max(1, selectedDay), daysInMonth) : 0;
       $('shiftMonthLabel').textContent = t('monthTitle', {
         month: t('months')[formMonth], year: formYear
       });
       var sel = $('shiftDay');
       sel.innerHTML = '';
+      if (!day) {
+        // New shift: no date pre-selected - he must pick it himself
+        // every time, so a shift never lands on the wrong date.
+        var ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = t('pickDayOption');
+        sel.appendChild(ph);
+      }
       for (var d = 1; d <= daysInMonth; d++) {
         var dow = new Date(formYear, formMonth, d).getDay();
         var opt = document.createElement('option');
@@ -1251,7 +1346,7 @@ if (typeof document !== 'undefined') {
           : d + ' (' + t('days')[dow] + ')';
         sel.appendChild(opt);
       }
-      sel.value = String(day);
+      sel.value = day ? String(day) : '';
     }
 
     function shiftFormValues() {
@@ -1268,9 +1363,11 @@ if (typeof document !== 'undefined') {
     function updateShiftPreview() {
       var v = shiftFormValues();
       var min = shiftMinutes(v.start, v.end, v.breakMin);
-      var day = parseInt($('shiftDay').value, 10) || 1;
-      var dateLabel = t('monthTitle', { month: t('months')[formMonth], year: formYear }) +
-        (currentLang === 'ja' ? day + '日' : ', ' + day);
+      var day = parseInt($('shiftDay').value, 10) || 0;
+      var dateLabel = day
+        ? t('monthTitle', { month: t('months')[formMonth], year: formYear }) +
+          (currentLang === 'ja' ? day + '日' : ', ' + day)
+        : t('pickDate');
       $('shiftPreview').textContent = dateLabel + ' · ' +
         t('previewTotal', { hm: formatHM(min), dec: formatDecimal(min) });
     }
@@ -1284,6 +1381,13 @@ if (typeof document !== 'undefined') {
       fillTimeSelects(); // refresh extended-hour labels in current language
       var jobSel = $('shiftJob');
       jobSel.innerHTML = '';
+      if (!shiftId) {
+        // New shift: no job pre-selected either - he picks it himself.
+        var jph = document.createElement('option');
+        jph.value = '';
+        jph.textContent = t('pickJobOption');
+        jobSel.appendChild(jph);
+      }
       state.jobs.forEach(function (job) {
         var opt = document.createElement('option');
         opt.value = job.id;
@@ -1309,11 +1413,11 @@ if (typeof document !== 'undefined') {
       } else {
         formYear = viewYear;
         formMonth = viewMonth;
-        var now = new Date();
-        var presetDay = presetDate
-          ? parseInt(presetDate.slice(8, 10), 10)
-          : (viewYear === now.getFullYear() && viewMonth === now.getMonth() ? now.getDate() : 1);
-        fillDaySelect(presetDay);
+        // Deliberately no pre-selected date or job for a new shift:
+        // both must be chosen by hand every time (his correction,
+        // 2026-12-29) so nothing is saved on the wrong date/job.
+        fillDaySelect(0);
+        jobSel.value = '';
         $('startHour').value = '18'; $('startMin').value = '00';
         $('endHour').value = '22'; $('endMin').value = '00';
         $('shiftBreak').value = 0;
@@ -1327,7 +1431,10 @@ if (typeof document !== 'undefined') {
       var v = shiftFormValues();
       var dayNum = parseInt($('shiftDay').value, 10);
       var daysInFormMonth = new Date(formYear, formMonth + 1, 0).getDate();
-      if (!(dayNum >= 1 && dayNum <= daysInFormMonth)) { toast(t('pickDate')); return; }
+      if (!(dayNum >= 1 && dayNum <= daysInFormMonth)) { toast(t('pickDate')); $('shiftDay').focus(); return; }
+      if (!v.jobId || !state.jobs.some(function (j) { return j.id === v.jobId; })) {
+        toast(t('pickJob')); $('shiftJob').focus(); return;
+      }
       var workedMin = shiftMinutes(v.start, v.end, v.breakMin);
       if (workedMin <= 0 || workedMin > 24 * 60) {
         toast(t('checkTimes'));
@@ -1642,7 +1749,7 @@ if (typeof document !== 'undefined') {
         var dayShifts = (byDate[dateStr] || []).slice().sort(function (a, b) {
           return a.start < b.start ? -1 : 1;
         });
-        var rollMin = rolling7Minutes(dateStr, state.shifts);
+        var rollMin = rolling7Minutes(dateStr, state.shifts, state.vacations);
         var limit = limitForDate(dateStr, state);
         var over = rollMin > limit * 60;
         if (over) overDays++;
@@ -2065,6 +2172,21 @@ if (typeof document !== 'undefined') {
       save();
       refreshInstallUI();
     });
+
+    /* ----- First-time welcome banner (dismissible, shown once) ----- */
+
+    function dismissWelcome() {
+      try { localStorage.setItem(WELCOME_KEY, 'seen'); } catch (e) { /* ignore */ }
+      $('welcomeBanner').hidden = true;
+    }
+    $('welcomeClose').addEventListener('click', dismissWelcome);
+    $('welcomeGuideBtn').addEventListener('click', function () {
+      dismissWelcome();
+      openModal('helpModal');
+    });
+    try {
+      $('welcomeBanner').hidden = localStorage.getItem(WELCOME_KEY) === 'seen';
+    } catch (e) { $('welcomeBanner').hidden = false; }
 
     /* ----- Boot ----- */
 
