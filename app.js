@@ -1437,10 +1437,12 @@ if (typeof document !== 'undefined') {
         // Start/end times default to his most frequently used ones
         // (e.g. always 18:00-25:00), so he only adjusts when different.
         var freq = frequentTimes();
+        // Only the HOUR is auto-filled from his most-used times;
+        // minutes always start at 00 (his correction, 2026-12-29).
         $('startHour').value = freq.start.split(':')[0];
-        $('startMin').value = freq.start.split(':')[1];
+        $('startMin').value = '00';
         $('endHour').value = freq.end.split(':')[0];
-        $('endMin').value = freq.end.split(':')[1];
+        $('endMin').value = '00';
         $('shiftBreak').value = 0;
       }
       updateShiftPreview();

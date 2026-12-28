@@ -4,7 +4,7 @@
    GitHub reaches the installed home-screen app the next time it is
    opened with internet - no need to delete and re-add it. Cache is
    only the offline fallback. */
-var CACHE_NAME = 'baito-hisab-v16';
+var CACHE_NAME = 'baito-hisab-v17';
 var ASSETS = [
   './',
   'index.html',
