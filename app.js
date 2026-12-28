@@ -2220,8 +2220,18 @@ if (typeof document !== 'undefined') {
     refreshInstallUI();
 
     if ('serviceWorker' in navigator) {
+      // When a new version takes over, reload once so the installed
+      // home-screen app shows the update without being re-added.
+      var swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (swReloaded) return;
+        swReloaded = true;
+        window.location.reload();
+      });
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () { /* offline support optional */ });
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+          reg.update(); // check GitHub for a newer version on every open
+        }).catch(function () { /* offline support optional */ });
       });
     }
   })();

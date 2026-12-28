@@ -1,6 +1,10 @@
 'use strict';
-/* বাইতো সময় হিসাব — offline cache. Relative paths only (subpath-safe). */
-var CACHE_NAME = 'baito-hisab-v13';
+/* বাইতো সময় হিসাব — offline cache. Relative paths only (subpath-safe).
+   Network-first for the app files themselves, so an update uploaded to
+   GitHub reaches the installed home-screen app the next time it is
+   opened with internet - no need to delete and re-add it. Cache is
+   only the offline fallback. */
+var CACHE_NAME = 'baito-hisab-v14';
 var ASSETS = [
   './',
   'index.html',
@@ -32,19 +36,18 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  var url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return; // analytics etc: network only
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
-      var network = fetch(event.request).then(function (response) {
-        if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
-          var copy = response.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copy); });
-        }
-        return response;
-      }).catch(function () {
-        return cached || caches.match('index.html');
-      });
-      /* Stale-while-revalidate: instant from cache, fresh copy next time. */
-      return cached || network;
+    fetch(event.request).then(function (response) {
+      if (response && response.ok) {
+        var copy = response.clone();
+        caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copy); });
+      }
+      return response;
+    }).catch(function () {
+      return caches.match(event.request, { ignoreSearch: true })
+        .then(function (cached) { return cached || caches.match('index.html'); });
     })
   );
 });
