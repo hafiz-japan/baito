@@ -312,3 +312,13 @@ table.sheet{border-collapse:separate; border-spacing:0; width:100%; min-width:ca
   .print-safe{color:var(--green-dark)}
   .print-over{color:var(--danger)}
 }
+
+/* Floating add-shift button: always in the bottom corner */
+.fab{
+  position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:50; border:none; cursor:pointer;
+  background:var(--green); color:#fff; font-weight:700; font-size:.95rem;
+  padding:13px 18px; border-radius:999px;
+  box-shadow:0 6px 18px rgba(7,92,69,.45);
+}
+.fab:active{transform:scale(.97)}

@@ -1203,9 +1203,10 @@ if (typeof document !== 'undefined') {
             : '<td></td><td></td>';
 
           tr.innerHTML = dateCell + cells + rollCell;
+          var rowDate = dateStr; // capture this row's date for the click
           tr.addEventListener('click', function () {
             if (shift) openShiftModal(shift.id);
-            else openShiftModal(null, dateStr);
+            else openShiftModal(null, rowDate);
           });
           tbody.appendChild(tr);
         });
@@ -1486,6 +1487,7 @@ if (typeof document !== 'undefined') {
     });
 
     $('addShiftBtn').addEventListener('click', function () { openShiftModal(null); });
+    $('fabAddShift').addEventListener('click', function () { openShiftModal(null); });
 
     /* ----- Job form ----- */
 
