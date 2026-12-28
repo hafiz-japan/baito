@@ -81,7 +81,7 @@ var I18N = {
     colHours: 'ঘণ্টা',
     col7day: '৭ দিনের মোট',
     footMonthTotal: 'মাসের মোট (সব জব)',
-    tableHint: 'খালি তারিখের সারিতে চাপ দিলে শিফট যোগ হবে, শিফটের সারিতে চাপ দিলে বদলাতে পারবে। <span class="vacation-dot"></span> চিহ্ন মানে বন্ধের দিন। ৭ দিনের হিসাব মাস/বছর পেরিয়েও যুক্ত থাকে, তবে বন্ধ আর সাধারণ সময়ের হিসাব আলাদা — মিশে না। বন্ধের হিসাব শুধু বন্ধের দিনে (সীমা ৪০), আর বন্ধের আগের সাধারণ দিনগুলো বন্ধের পরের সাধারণ দিনের সাথে যুক্ত থাকে (সীমা ২৮) — মাঝখানের বন্ধের দিন বাদ দিয়ে শেষ ৭টা সাধারণ দিন গোনা হয়।',
+    tableHint: 'তারিখের সারিতে চাপ দিলে শিফট যোগ/বদলানো যাবে। <span class="vacation-dot"></span> মানে বন্ধের দিন। বিস্তারিত উপরের সাহায্য বোতামে।',
     breakUnit: 'মি.',
     vacationDay: 'বন্ধের দিন',
     vacationSettings: 'বন্ধ ও সেটিংস',
@@ -255,7 +255,7 @@ var I18N = {
     colHours: 'Hours',
     col7day: '7-day total',
     footMonthTotal: 'Month total (all jobs)',
-    tableHint: 'Tap an empty date row to add a shift; tap a shift row to edit it. <span class="vacation-dot"></span> marks a vacation day. The 7-day total stays connected across months and years, but vacation and normal periods are counted separately and never mix: vacation days count only among themselves (limit 40), while normal days before a vacation connect to normal days after it (limit 28) — the last 7 normal days are counted, skipping the vacation days in between.',
+    tableHint: 'Tap a date row to add or edit a shift. <span class="vacation-dot"></span> marks a vacation day. Details in Help above.',
     breakUnit: 'min',
     vacationDay: 'Vacation day',
     vacationSettings: 'Vacation & settings',
@@ -429,7 +429,7 @@ var I18N = {
     colHours: '時間',
     col7day: '7日間合計',
     footMonthTotal: '今月の合計（全ての仕事）',
-    tableHint: '空の日付の行をタップするとシフトを追加、シフトの行をタップすると編集できます。<span class="vacation-dot"></span> は休暇日です。7日間合計は月や年をまたいでもつながっていますが、休暇期間と通常期間は別々に計算され、混ざりません。休暇日は休暇日同士だけで計算され（上限40時間）、休暇前の通常日は休暇後の通常日とつながります（上限28時間）。間の休暇日を除いた直近の通常日7日分を数えます。',
+    tableHint: '日付の行をタップするとシフトの追加・編集ができます。<span class="vacation-dot"></span> は休暇日です。詳しくは上のヘルプへ。',
     breakUnit: '分',
     vacationDay: '休暇日',
     vacationSettings: '休暇期間と設定',
@@ -583,6 +583,12 @@ function minutesToDecimal(min) {
 function formatHM(min) {
   min = Math.max(0, Math.round(min));
   return t('hm', { h: Math.floor(min / 60), m: min % 60 });
+}
+
+/* Short hours+minutes for table cells, e.g. 5h 41m (not 5.68). */
+function formatHMShort(min) {
+  min = Math.max(0, Math.round(min));
+  return Math.floor(min / 60) + 'h ' + (min % 60) + 'm';
 }
 
 function formatDecimal(min) {
@@ -1189,7 +1195,7 @@ if (typeof document !== 'undefined') {
               '<td class="num">' + esc(shift.start) + '</td>' +
               '<td class="num">' + esc(displayEnd(shift)) + '</td>' +
               '<td class="num">' + (shift.breakMin || 0) + ' ' + esc(t('breakUnit')) + '</td>' +
-              '<td class="num strong">' + minutesToDecimal(min).toFixed(2) + '</td>';
+              '<td class="num strong">' + formatHMShort(min) + '</td>';
           } else {
             cells =
               '<td class="empty-cell">＋ ' + esc(t('addShift')) + '</td>' +
@@ -1275,12 +1281,19 @@ if (typeof document !== 'undefined') {
        (e.g. 30:00 = 06:00 next day), as is common in Japan. */
     var END_HOUR_MAX = 32;
 
+    function minuteOf(id) {
+      return String((parseInt($(id).value, 10) || 0) % 60).padStart(2, '0');
+    }
+    function setMinute(id, min) {
+      $(id).value = String(120 + (parseInt(min, 10) || 0)); // middle cycle
+    }
+
     function fillTimeSelects() {
       var keep = {};
       ['startHour', 'startMin', 'endHour', 'endMin'].forEach(function (id) {
         keep[id] = $(id).value;
       });
-      [['startHour', 24], ['startMin', 60], ['endMin', 60]].forEach(function (pair) {
+      [['startHour', 24]].forEach(function (pair) {
         var sel = $(pair[0]);
         sel.innerHTML = '';
         for (var i = 0; i < pair[1]; i++) {
@@ -1288,6 +1301,22 @@ if (typeof document !== 'undefined') {
           opt.value = String(i).padStart(2, '0');
           opt.textContent = opt.value;
           sel.appendChild(opt);
+        }
+      });
+      /* Minutes loop: 00-59 repeated in cycles, starting in the middle
+         cycle, so scrolling past 59 continues 00, 01... and scrolling
+         above 00 continues 59, 58... - it never gets stuck at an end.
+         Option value = cycle*60 + minute; the real minute is value % 60. */
+      ['startMin', 'endMin'].forEach(function (id) {
+        var sel = $(id);
+        sel.innerHTML = '';
+        for (var cycle = 0; cycle < 5; cycle++) {
+          for (var m = 0; m < 60; m++) {
+            var mo = document.createElement('option');
+            mo.value = String(cycle * 60 + m);
+            mo.textContent = String(m).padStart(2, '0');
+            sel.appendChild(mo);
+          }
         }
       });
       var endSel = $('endHour');
@@ -1355,8 +1384,8 @@ if (typeof document !== 'undefined') {
       return {
         date: monthKey(formYear, formMonth) + '-' + String(day).padStart(2, '0'),
         jobId: $('shiftJob').value,
-        start: $('startHour').value + ':' + $('startMin').value,
-        end: $('endHour').value + ':' + $('endMin').value,
+        start: $('startHour').value + ':' + minuteOf('startMin'),
+        end: $('endHour').value + ':' + minuteOf('endMin'),
         breakMin: Math.max(0, parseInt($('shiftBreak').value, 10) || 0)
       };
     }
@@ -1419,10 +1448,10 @@ if (typeof document !== 'undefined') {
         fillDaySelect(parseInt(shift.date.slice(8, 10), 10));
         jobSel.value = shift.jobId;
         $('startHour').value = shift.start.split(':')[0];
-        $('startMin').value = shift.start.split(':')[1];
+        setMinute('startMin', shift.start.split(':')[1]);
         var shownEnd = displayEnd(shift);
         $('endHour').value = shownEnd.split(':')[0];
-        $('endMin').value = shownEnd.split(':')[1];
+        setMinute('endMin', shownEnd.split(':')[1]);
         $('shiftBreak').value = shift.breakMin || 0;
       } else {
         formYear = viewYear;
@@ -1440,9 +1469,9 @@ if (typeof document !== 'undefined') {
         // Only the HOUR is auto-filled from his most-used times;
         // minutes always start at 00 (his correction, 2026-12-29).
         $('startHour').value = freq.start.split(':')[0];
-        $('startMin').value = '00';
+        setMinute('startMin', 0);
         $('endHour').value = freq.end.split(':')[0];
-        $('endMin').value = '00';
+        setMinute('endMin', 0);
         $('shiftBreak').value = 0;
       }
       updateShiftPreview();
@@ -1819,7 +1848,7 @@ if (typeof document !== 'undefined') {
             '<td class="num">' + esc(r.shift.start) + '</td>' +
             '<td class="num">' + esc(displayEnd(r.shift)) + '</td>' +
             '<td class="num">' + (r.shift.breakMin || 0) + ' ' + esc(t('breakUnit')) + '</td>' +
-            '<td class="num strong">' + minutesToDecimal(r.min).toFixed(2) + '</td>'
+            '<td class="num strong">' + formatHMShort(r.min) + '</td>'
           : '<td></td><td></td><td></td><td></td><td></td>';
         var rollCell = r.first
           ? '<td class="num">' + minutesToDecimal(r.rollMin).toFixed(2) + ' / ' + r.limit + '</td>' +
@@ -1971,7 +2000,7 @@ if (typeof document !== 'undefined') {
             ctx.fillText(displayEnd(r.shift), colX[4] + colW[4] - 7, cy);
             ctx.fillText((r.shift.breakMin || 0) + ' ' + t('breakUnit'), colX[5] + colW[5] - 7, cy);
             ctx.font = pdfFont(fontSize, '700');
-            ctx.fillText(minutesToDecimal(r.min).toFixed(2), colX[6] + colW[6] - 7, cy);
+            ctx.fillText(formatHMShort(r.min), colX[6] + colW[6] - 7, cy);
             ctx.font = pdfFont(fontSize);
           }
           if (r.first) {
